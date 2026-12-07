@@ -36,13 +36,13 @@ TypeSharp is a **direct C# → TypeScript type generator**. It parses `.cs` file
 
 Key modules:
 
-| Module | Responsibility |
-|--------|----------------|
-| `src/cli` | CLI entry point (`typesharp`, `typesharp generate`, `typesharp init`) |
-| `src/core` | Config loading, validation, output directory cleanup, orchestration |
-| `src/parser` | C# file discovery and *[Abstract Syntax Tree]* AST-style class/property parsing |
-| `src/generator` | TypeScript file generation, naming conventions, import resolution |
-| `src/types` | Shared TypeScript interfaces (`TypeSharpConfig`, `CSharpClass`, etc.) |
+| Module          | Responsibility                                                                  |
+| --------------- | ------------------------------------------------------------------------------- |
+| `src/cli`       | CLI entry point (`typesharp`, `typesharp generate`, `typesharp init`)           |
+| `src/core`      | Config loading, validation, output directory cleanup, orchestration             |
+| `src/parser`    | C# file discovery and _[Abstract Syntax Tree]_ AST-style class/property parsing |
+| `src/generator` | TypeScript file generation, naming conventions, import resolution               |
+| `src/types`     | Shared TypeScript interfaces (`TypeSharpConfig`, `CSharpClass`, etc.)           |
 
 ---
 
@@ -103,21 +103,33 @@ git fetch upstream
 git checkout main
 git merge upstream/main
 
-# Create a feature or fix branch
-git checkout -b feat/your-feature-name
+# Create a feature or fix branch (`switch -c` is equivalent to `checkout -b`)
+git switch -c feat/strip-namespace-qualifiers
 # or
 git checkout -b fix/your-bug-description
+
+# Build and test (adjust to your scripts)
+npm run build
+npm test
+
+# Review, stage, and commit
+git status
+git add .
+git commit -m "fix: strip namespace qualifiers from fully qualified types"
+
+# Push the branch to your fork
+git push -u origin feat/strip-namespace-qualifiers
 ```
 
 ### Branch Naming
 
-| Type | Pattern | Example |
-|------|---------|---------|
-| Feature | `feat/<short-description>` | `feat/record-type-support` |
-| Bug fix | `fix/<short-description>` | `fix/nullable-array-parsing` |
-| Docs | `docs/<short-description>` | `docs/update-readme` |
-| Refactor | `refactor/<short-description>` | `refactor/parser-cleanup` |
-| Tests | `test/<short-description>` | `test/enum-edge-cases` |
+| Type     | Pattern                        | Example                      |
+| -------- | ------------------------------ | ---------------------------- |
+| Feature  | `feat/<short-description>`     | `feat/record-type-support`   |
+| Bug fix  | `fix/<short-description>`      | `fix/nullable-array-parsing` |
+| Docs     | `docs/<short-description>`     | `docs/update-readme`         |
+| Refactor | `refactor/<short-description>` | `refactor/parser-cleanup`    |
+| Tests    | `test/<short-description>`     | `test/enum-edge-cases`       |
 
 ---
 

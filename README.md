@@ -166,8 +166,9 @@ For more advanced usage [docs/USAGE](docs/USAGE.md)
 | ------------------ | ----------------------------------------- | ---------- | ------------------------------------------------------------- |
 | `source`           | `string \| string[]`                      | _required_ | Full path(s) to your C# .csproj file(s)                       |
 | `outputPath`       | `string`                                  | _required_ | Where to generate TypeScript files                            |
-| `singleOutputFile` | `boolean`                                 | `false`    | Generate one file or multiple files (see below)               |
 | `namingConvention` | `string \| { dir: string, file: string }` | `'camel'`  | Property/file/dir naming: `kebab`, `camel`, `pascal`, `snake` |
+| `singleOutputFile` | `boolean`                                 | `false`    | Generate one file or multiple files (see below)               |
+| `includeComments`  | `boolean`                                 | `false`    | Include XML doc summaries as JSDoc in generated output        |
 | `fileSuffix`       | `string`                                  | _optional_ | Suffix appended to generated file names: `user-dto.ts`        |
 
 ### 2. Naming Convention

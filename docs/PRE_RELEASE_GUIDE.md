@@ -168,26 +168,41 @@ These are easy to miss. Check them explicitly every release:
 ## 6. Git
 
 ```bash
-# Make sure you're on main and up to date
+# Start from an up-to-date main
 git checkout main
 git pull origin main
 
-# Stage all changes
-git add .
+# Create a release branch
+git switch -c chore/release-vX.X.X
+
+# Stage only the release changes (version bump, changelog)
+git add package.json CHANGELOG.md
 
 # Commit with a clear message
 git commit -m "chore: release vX.X.X"
 
-# Tag the release
+# Push the branch and open a pull request
+git push -u origin chore/release-vX.X.X
+gh pr create --base main --title "chore: release vX.X.X" --body "Release vX.X.X"
+```
+
+After the PR is merged:
+
+```bash
+# Sync main with the merged release commit
+git checkout main
+git pull origin main
+
+# Tag the merge commit
 git tag vX.X.X
 
-# Push commits and tag
-git push origin main
+# Push the tag
 git push origin vX.X.X
 ```
 
-- [✓] All changes committed on `main`
-- [✓] Tag created as `vX.X.X` (with the `v` prefix)
+- [✓] Release changes committed on `chore/release-vX.X.X`, not `main`
+- [✓] Pull request merged into `main`
+- [✓] Tag created as `vX.X.X` (with the `v` prefix) on the merged `main` commit
 - [✓] Tag pushed to origin
 
 ---
