@@ -11,6 +11,19 @@ TypeSharp parses C# projects directly, targeting classes and enums decorated wit
 
 ---
 
+## v0.2.8 - 2026-12-07
+
+### Fixed
+
+- **Namespace-qualified property types silently dropped** — properties typed with a qualified name (e.g. `Domain.Common.IdentityUserRoleContext`) never matched the property regexes, so they were omitted from the generated TypeScript. All three property forms (`{ get; set; }`, `=>`, `{ get { return … } }`) now accept `.` and `::` in the type.
+- **Qualified names leaking into generated output** — namespace qualifiers and `global::` are now stripped before type resolution, so `List<Domain.Common.X>`, `Domain.X?`, `System.Collections.Generic.List<System.Guid>`, and qualified `Dictionary` values resolve to their simple names and import resolution finds them.
+
+### Added
+
+- Regression tests for qualified type names (`tests/parsers/qualified-names.test.ts`).
+
+---
+
 ## v0.2.7 - 2026-09-13
 
 ### Added
