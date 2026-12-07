@@ -38,7 +38,7 @@ Add a new section at the top (below the `## Important note` block), following th
 
 ### Summary
 
-One or two sentences describing the release theme.
+- One or two sentences describing the release theme.
 
 ### Added
 
