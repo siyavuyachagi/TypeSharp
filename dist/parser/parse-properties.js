@@ -18,7 +18,7 @@ export function parseProperties(classBody, includeComments) {
     };
     let match;
     // Match property declarations with get/set/init accessors
-    const propertyRegex = /public\s+([\w<>[\](), ?]+)\s+(\w+)\s*\{\s*(?:get;\s*)?(?:set|init);\s*\}/g;
+    const propertyRegex = /public\s+([\w<>[\](), ?.:]+)\s+(\w+)\s*\{\s*(?:get;\s*)?(?:set|init);\s*\}/g;
     while ((match = propertyRegex.exec(classBody)) !== null) {
         const type = match[1];
         const name = match[2];
@@ -36,7 +36,7 @@ export function parseProperties(classBody, includeComments) {
         });
     }
     // Also match computed/expression-bodied properties (with =>)
-    const computedPropertyRegex = /public\s+([\w<>[\](), ?]+)\s+(\w+)\s*=>/g;
+    const computedPropertyRegex = /public\s+([\w<>[\](), ?.:]+)\s+(\w+)\s*=>/g;
     while ((match = computedPropertyRegex.exec(classBody)) !== null) {
         const type = match[1];
         const name = match[2];
@@ -54,7 +54,7 @@ export function parseProperties(classBody, includeComments) {
         });
     }
     // { get { return ...; } }
-    const getBlockRegex = /public\s+([\w<>[\](), ?]+)\s+(\w+)\s*\{\s*get\s*\{[^}]*\}\s*\}/g;
+    const getBlockRegex = /public\s+([\w<>[\](), ?.:]+)\s+(\w+)\s*\{\s*get\s*\{[^}]*\}\s*\}/g;
     while ((match = getBlockRegex.exec(classBody)) !== null) {
         const type = match[1];
         const name = match[2];
@@ -311,8 +311,11 @@ function extractTypeSharpAttributeInfo(classBody, matchIndex) {
     }
     return { ignore, overrideName, overrideType };
 }
+function stripNamespaceQualifiers(t) {
+    return t.replace(/global::/g, '').replace(/\b(?:[A-Za-z_]\w*\.)+(?=[A-Za-z_])/g, '');
+}
 function parsePropertyType(name, csType) {
-    let raw = csType.trim();
+    let raw = stripNamespaceQualifiers(csType.trim());
     let isNullable = false;
     if (raw.endsWith('?')) {
         isNullable = true;
