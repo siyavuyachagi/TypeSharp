@@ -1,5 +1,4 @@
 import { ResolvedConfig, TypeSharpConfig } from '../types/typesharp-config.js';
-export declare const KNOWN_CONFIG_FILES: string[];
 /**
  * Merge user config with defaults
  */

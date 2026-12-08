@@ -72,9 +72,10 @@ export interface TypeSharpConfig {
      * @example
      *   source: {
      *      url: "https://github.com/org/backend.git",
+     *      provider: 'github'
+     *      token: "${GITHUB_TOKEN}"
      *      ref: "main",
      *      project: "src/Api/Api.csproj",
-     *      token: "${GITHUB_TOKEN}"
      *  }
      */
     source: string | string[] | Remote;
@@ -84,7 +85,7 @@ export interface TypeSharpConfig {
      * @example
      *   output: "./app/types"
      * @example
-     *   output: { path: "./app/types", merge: true, suffix: "dto" }
+     *   output: { path: "./app/types", merge: false, suffix: "dto" }
      */
     output: string | OutputOptions;
     /**

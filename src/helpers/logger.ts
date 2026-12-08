@@ -27,7 +27,7 @@ export const logger = {
     log(level: LogLevel, location: string, message: string): void {
         const icon = ICONS[level];
         const lvlTag = LEVELS[level](pad(`[${level.toUpperCase()}]`, LEVEL_WIDTH));
-        const locTag = chalk.magenta(pad(`[${location}]`, LOC_WIDTH));
+        const locTag = chalk.magenta(pad(`[${location}()]`, LOC_WIDTH));
         const msg = chalk.white(message);
 
         console.log(`${icon}  ${lvlTag}  ${locTag}  ${msg}`);

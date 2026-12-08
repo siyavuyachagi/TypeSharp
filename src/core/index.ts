@@ -6,9 +6,14 @@ import { OutputOptions, ResolvedConfig, TypeSharpConfig } from '../types/typesha
 import { pathToFileURL } from 'url';
 import { logger } from '../helpers/logger.js';
 import { ParseResult } from '../types/parse-result.js';
-import { resolveRemote } from '../helpers/remote-resolver.js';
+import { resolveSourceEntries } from '../helpers/remote-resolver.js';
+import KNOWN_CONFIG_FILES from '../const/KNOWN_CONFIG_FILES.js';
 
-export const KNOWN_CONFIG_FILES = ['typesharp.config.ts', 'typesharp.config.js', 'typesharp.config.json'];
+// export const KNOWN_CONFIG_FILES = [
+//   'typesharp.config.ts',
+//   'typesharp.config.js',
+//   'typesharp.config.json'
+// ];
 
 /**
  * Default configuration values
@@ -84,14 +89,14 @@ export const mergeWithDefaults = (config: Partial<TypeSharpConfig>): ResolvedCon
   const out = typeof rawOutput === 'string' ? { path: rawOutput } : rawOutput;
 
   return {
-    ...DEFAULT_CONFIG,
     ...config,
-    naming: config.naming ?? DEFAULT_CONFIG.naming ?? config.namingConvention,
-    comments: config.comments ?? DEFAULT_CONFIG.comments ?? config.includeComments,
+    ...DEFAULT_CONFIG,
+    naming: config.naming ?? DEFAULT_CONFIG.naming,
+    comments: config.comments ?? DEFAULT_CONFIG.comments,
     output: {
       ...DEFAULT_OUTPUT,
-      merge: DEFAULT_OUTPUT.merge ?? config.singleOutputFile,
-      suffix: DEFAULT_OUTPUT.suffix ?? config.fileSuffix,
+      merge: out.merge ?? DEFAULT_OUTPUT.merge,
+      suffix: out.suffix ?? DEFAULT_OUTPUT.suffix,
       ...out, // explicit `output.*` overrides the deprecated flat keys
     },
   } as ResolvedConfig;
@@ -105,10 +110,8 @@ export const mergeWithDefaults = (config: Partial<TypeSharpConfig>): ResolvedCon
  * Returns undefined if no matching source project can be resolved.
  */
 export async function getExpectedTsFilePath(config: ResolvedConfig, csharpFilePath: string): Promise<string | undefined> {
-  const entries = Array.isArray(config.source) ? config.source : [config.source];
-  const projects = await Promise.all(
-    entries.map((s) => (typeof s === 'string' ? s : resolveRemote(s)))
-  );
+
+  const projects = await resolveSourceEntries(config.source);
 
   const normalize = (p: string) => path.resolve(p).replace(/\\/g, '/');
   const normalizedCsharpPath = normalize(csharpFilePath);
@@ -211,7 +214,7 @@ async function cleanOnlyChangedOutputFiles(
   // moved the generated file directly. Catch that here so it gets regenerated
   // instead of the tracker silently rewriting itself with matching hashes.
   const changedSet = new Set(changed);
-  if (!config.output.merge || !config.singleOutputFile) {
+  if (!config.output.merge) {
     for (const file of csharpFiles) {
       if (changedSet.has(file)) continue;
       const expectedTsPath = await getExpectedTsFilePath(config, file);

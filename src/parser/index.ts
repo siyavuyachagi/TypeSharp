@@ -4,7 +4,7 @@ import { glob } from 'glob';
 import { ResolvedConfig } from '../types/typesharp-config.js';
 import { parseClassesFromFile } from './parse-classes-from-file.js';
 import { ParseResult } from '../types/parse-result.js';
-import { resolveRemote } from '../helpers/remote-resolver.js';
+import { resolveSourceEntries } from '../helpers/remote-resolver.js';
 
 
 
@@ -15,11 +15,7 @@ export async function parseCSharpFiles(config: ResolvedConfig): Promise<ParseRes
     // Hardcoded to TypeSharp only
     const targetAnnotation = 'TypeSharp';
 
-    const entries = Array.isArray(config.source) ? config.source : [config.source];
-    const resolved = await Promise.all(
-        entries.map(s => (typeof s === 'string' ? s : resolveRemote(s)))
-    );
-    const projectFiles = resolveProjectFilesFromSource(resolved);
+    const projectFiles = resolveProjectFilesFromSource(await resolveSourceEntries(config.source));
     // Convert single project to array for unified handling
 
     const allResults: ParseResult[] = [];

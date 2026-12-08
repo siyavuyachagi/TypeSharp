@@ -2,16 +2,14 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { glob } from 'glob';
 import { parseClassesFromFile } from './parse-classes-from-file.js';
-import { resolveRemote } from '../helpers/remote-resolver.js';
+import { resolveSourceEntries } from '../helpers/remote-resolver.js';
 /**
  * Parse C# files in the target project(s)
  */
 export async function parseCSharpFiles(config) {
     // Hardcoded to TypeSharp only
     const targetAnnotation = 'TypeSharp';
-    const entries = Array.isArray(config.source) ? config.source : [config.source];
-    const resolved = await Promise.all(entries.map(s => (typeof s === 'string' ? s : resolveRemote(s))));
-    const projectFiles = resolveProjectFilesFromSource(resolved);
+    const projectFiles = resolveProjectFilesFromSource(await resolveSourceEntries(config.source));
     // Convert single project to array for unified handling
     const allResults = [];
     // Process each project

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
+import * as path from 'node:path'
 
 const { execFileMock, existsSyncMock } = vi.hoisted(() => ({
     execFileMock: vi.fn(),
@@ -6,10 +7,13 @@ const { execFileMock, existsSyncMock } = vi.hoisted(() => ({
 }))
 
 vi.mock('node:child_process', () => ({ execFile: execFileMock }))
-vi.mock('node:fs', () => ({ existsSync: existsSyncMock }))
+vi.mock('node:fs', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('node:fs')>()),
+    existsSync: existsSyncMock,
+}))
 
 import { resolveRemote } from '../../src/helpers/remote-resolver'
-import { Remote } from '../../src/types/typesharp-config'
+import type { Remote } from '../../src/types/typesharp-config'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -88,6 +92,13 @@ describe('resolveRemote', () => {
 
             expect(execFileMock.mock.calls[0]![2].env.GIT_TERMINAL_PROMPT).toBe('0')
         })
+
+        it('returns the cache clone directory, not a project path', async () => {
+            const dir = await resolveRemote(remote())
+
+            expect(dir).toContain(path.join('node_modules', '.cache', 'typesharp'))
+            expect(dir).not.toMatch(/\.(csproj|sln|slnx)$/)
+        })
     })
 
     describe('authentication', () => {
@@ -146,7 +157,4 @@ describe('resolveRemote', () => {
             expect(err.message).not.toContain('s3cret')
         })
     })
-
-    // Blocked on the `return join(dir, src.url)` bug.
-    it.todo('returns the path to the project file inside the clone')
 })

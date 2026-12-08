@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import chalk from "chalk";
 import { logger } from '../helpers/logger.js';
-import { KNOWN_CONFIG_FILES } from './index.js';
+import KNOWN_CONFIG_FILES from '../const/KNOWN_CONFIG_FILES.js';
 /**
  * Create a sample configuration file
  */
@@ -9,6 +9,7 @@ export const createSampleConfig = (format) => {
     const sampleConfig = {
         source: 'C:/Users/User/Desktop/MyApp/MyApp.sln',
         output: './app/types',
+        naming: 'kebab',
     };
     let fileName;
     let content;

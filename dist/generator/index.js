@@ -45,8 +45,8 @@ function generateSingleFile(classes, outputPath) {
  * This preserves the original grouping of classes
  */
 function generateMultipleFiles(outputPath, config, parseResults, changedFiles) {
-    const dirConvention = typeof config.namingConvention === 'string' ? config.namingConvention : config.namingConvention?.dir ?? 'snake';
-    const fileConvention = typeof config.namingConvention === 'string' ? config.namingConvention : config.namingConvention?.file ?? 'camel';
+    const dirConvention = typeof config.naming === 'string' ? config.naming : config.naming.dir ?? 'snake';
+    const fileConvention = typeof config.naming === 'string' ? config.naming : config.naming.file ?? 'camel';
     const classToFileMap = buildClassToFileMap(parseResults, config, outputPath, fileConvention);
     const parseResultsSorted = parseResults.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
     let createdCount = 0;
@@ -68,8 +68,8 @@ function generateMultipleFiles(outputPath, config, parseResults, changedFiles) {
         }
         const originalFileName = path.basename(result.relativePath, '.cs');
         let baseName = originalFileName;
-        if (config.fileSuffix) {
-            const suffix = config.fileSuffix.charAt(0).toUpperCase() + config.fileSuffix.slice(1);
+        if (config.output.suffix) {
+            const suffix = config.output.suffix.charAt(0).toUpperCase() + config.output.suffix.slice(1);
             baseName = `${baseName}${suffix}`;
         }
         const fileName = convertFileName(baseName, fileConvention);
@@ -119,8 +119,8 @@ function buildClassToFileMap(parseResults, config, outputPath, namingConvension)
         }
         const originalFileName = path.basename(result.relativePath, '.cs');
         let baseName = originalFileName;
-        if (config.fileSuffix) {
-            const suffix = convertFileName(config.fileSuffix, namingConvension);
+        if (config.output.suffix) {
+            const suffix = convertFileName(config.output.suffix, namingConvension);
             baseName = `${baseName}-${suffix}`;
         }
         const fileName = convertFileName(baseName, namingConvension);
