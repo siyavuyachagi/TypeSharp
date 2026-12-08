@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { parseCSharpFiles } from '../../src/parser';
 import { makeTempProject, cleanupTempProjects } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 describe('[TypeSharp("name")] class/enum name override', () => {
   it('overrides class name', async () => {
@@ -13,7 +14,7 @@ describe('[TypeSharp("name")] class/enum name override', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'auth_response');
     expect(cls).toBeDefined();
     expect(results.flatMap(r => r.classes).find(c => c.name === 'AuthResponse')).toBeUndefined();
@@ -31,7 +32,7 @@ describe('[TypeSharp("name")] class/enum name override', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const en = results.flatMap(r => r.classes).find(c => c.name === 'user_role');
     expect(en).toBeDefined();
     expect(en?.isEnum).toBe(true);
@@ -48,7 +49,7 @@ describe('[TypeSharp("name")] class/enum name override', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'UserDto');
     expect(cls).toBeDefined();
   });
@@ -63,7 +64,7 @@ describe('[TypeSharp("name")] class/enum name override', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'my_custom_Name');
     expect(cls).toBeDefined();
     expect(results.flatMap(r => r.classes).find(c => c.name === 'SomethingElse')).toBeUndefined();

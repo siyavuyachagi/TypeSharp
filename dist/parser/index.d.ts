@@ -1,9 +1,9 @@
-import { ParseResult } from '../types/index.js';
-import { TypeSharpConfig } from '../types/typesharp-config.js';
+import { ResolvedConfig } from '../types/typesharp-config.js';
+import { ParseResult } from '../types/parse-result.js';
 /**
  * Parse C# files in the target project(s)
  */
-export declare function parseCSharpFiles(config: TypeSharpConfig): Promise<ParseResult[]>;
+export declare function parseCSharpFiles(config: ResolvedConfig): Promise<ParseResult[]>;
 /**
  * Resolves a list of `.csproj` file paths from one or more source entries.
  *

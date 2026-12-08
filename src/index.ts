@@ -6,9 +6,4 @@ export { generateTypeScriptFiles } from './generator/index.js';
 // Type exports
 export type {
   TypeSharpConfig,
-  NamingConvention,
-  CSharpClass,
-  CSharpProperty,
-  ParseResult,
-  GenerationOptions
 } from './types/index.js';

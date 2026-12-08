@@ -22,7 +22,7 @@ Project structure: [docs/FILE_STRUCTURE](docs/FILE_STRUCTURE.md)
 
 - **Automatic Type Generation** – Convert C# models to TypeScript interfaces
 - **Record Support** – Positional records, `record class`, `record struct`, and body-only records
-- **Custom Attribute Targeting** – Use `[TypeSharp]` or any custom attribute
+- **Attribute Targeting** – Generate only classes, records, and enums decorated with `[TypeSharp]`
 - **Nullable Support** – `string?` → `string | null`
 - **Collection Handling** – Supports `List<T>`, `IEnumerable<T>`, arrays **and generic collections**
 - **Dictionary Mapping** – `Dictionary<K, V>` → `Record<K, V>`
@@ -37,6 +37,10 @@ Project structure: [docs/FILE_STRUCTURE](docs/FILE_STRUCTURE.md)
 - **Auto Imports** – Automatically generates `import type` statements between output files
 - **Multi-Project** – Scan multiple `.csproj` files in a single run
 - **Obsolete Support** – `[Obsolete]` / `[Obsolete("...")]` → `/** @deprecated ... */` JSDoc
+- **XML Documentation** – Optionally include `///` summaries as JSDoc
+- **Region Preservation** – Preserve `#region` / `#endregion` blocks in generated interfaces
+- **Remote Sources** – Clone and scan GitHub, GitLab, or Azure DevOps repositories
+- **Watch Mode** – Incrementally regenerate types when C# or project files change
 
 ## How TypeSharp Compares
 
@@ -135,9 +139,13 @@ This creates `typesharp.config.json`:
     "C:/Users/User/Desktop/MyApp/Api/Api.csproj",
     "C:/Users/User/Desktop/MyApp/Domain/Domain.csproj"
   ],
-  "outputPath": "./app/types",
-  "singleOutputFile": false,
-  "namingConvention": "camel"
+  "output": {
+    "path": "./app/types",
+    "merge": false,
+    "suffix": ""
+  },
+  "naming": "camel",
+  "comments": false
 }
 ```
 
@@ -164,24 +172,22 @@ For more advanced usage [docs/USAGE](docs/USAGE.md)
 
 | Option             | Type                                      | Default    | Description                                                   |
 | ------------------ | ----------------------------------------- | ---------- | ------------------------------------------------------------- |
-| `source`           | `string \| string[]`                      | _required_ | Full path(s) to your C# .csproj file(s)                       |
-| `outputPath`       | `string`                                  | _required_ | Where to generate TypeScript files                            |
-| `namingConvention` | `string \| { dir: string, file: string }` | `'camel'`  | Property/file/dir naming: `kebab`, `camel`, `pascal`, `snake` |
-| `singleOutputFile` | `boolean`                                 | `false`    | Generate one file or multiple files (see below)               |
-| `includeComments`  | `boolean`                                 | `false`    | Include XML doc summaries as JSDoc in generated output        |
-| `fileSuffix`       | `string`                                  | _optional_ | Suffix appended to generated file names: `user-dto.ts`        |
+| `source`  | `string \| string[] \| Remote`                       | _required_ | Local `.csproj`, `.sln`, or `.slnx` path(s), or a remote repository |
+| `output`  | `string \| { path, merge?, suffix? }`                | _required_ | Output path and merge/suffix options                                |
+| `naming`  | `NamingConvention \| { dir, file }`                  | `'kebab'`  | Property/file/directory naming: `kebab`, `camel`, `pascal`, `snake` |
+| `comments`| `boolean`                                            | `false`    | Include XML doc summaries as JSDoc                                  |
 
 ### 2. Naming Convention
 
-`namingConvention` accepts either a simple string that applies to everything, or a config object for separate control over directories and files:
+`naming` accepts either a simple string that applies to property names and output paths, or a config object for separate directory and file conventions:
 
 ```json
 // Simple — applies to both dirs and files
-{ "namingConvention": "kebab" }
+{ "naming": "kebab" }
 
 // Advanced — separate control
 {
-  "namingConvention": {
+  "naming": {
     "dir": "kebab",
     "file": "camel"
   }
@@ -192,7 +198,7 @@ For more advanced usage [docs/USAGE](docs/USAGE.md)
 
 TypeSharp preserves your C# file organization. Here's how it works:
 
-| C# File Structure                                          | `singleOutputFile: false`                        | `singleOutputFile: true`  |
+| C# File Structure                                          | `output.merge: false`                            | `output.merge: true`      |
 | ---------------------------------------------------------- | ------------------------------------------------ | ------------------------- |
 | **One class per file**<br>`User.cs` → 1 class              | `user.ts` (1 interface)                          | All classes in `types.ts` |
 | **Multiple classes per file**<br>`UserDtos.cs` → 3 classes | `user-dtos.ts` (3 interfaces)                    | All classes in `types.ts` |
@@ -207,7 +213,7 @@ TypeSharp supports multiple configuration formats:
 ```json
 {
   "source": ["C:/Users/User/Desktop/MyApp/Domain/Domain.csproj"],
-  "outputPath": "./src/types"
+  "output": "./src/types"
 }
 ```
 
@@ -216,7 +222,7 @@ TypeSharp supports multiple configuration formats:
 ```javascript
 const config = {
   source: ['C:/Users/User/Desktop/MyApp/Domain/Domain.csproj'],
-  outputPath: './src/types',
+  output: './src/types',
 };
 
 export default config;
@@ -522,7 +528,43 @@ export interface Employee {
 }
 ```
 
-### 7. Custom Type Name Override
+### 7. Obsolete / Deprecated Classes and Enums
+
+When a class, record, or enum itself is marked with `[Obsolete]`, TypeSharp adds a `@deprecated` JSDoc comment to the generated declaration.
+
+```csharp
+[Obsolete("Use NewCustomer instead.")]
+[TypeSharp]
+public class LegacyCustomer
+{
+    public int Id { get; set; }
+}
+
+[TypeSharp]
+[Obsolete]
+public enum LegacyStatus
+{
+    Active,
+    Inactive
+}
+```
+
+```typescript
+/** @deprecated Use NewCustomer instead. */
+export interface LegacyCustomer {
+  id: number;
+}
+
+/** @deprecated */
+export enum LegacyStatus {
+  Active = 'Active',
+  Inactive = 'Inactive',
+}
+```
+
+For `[Union]` enums, the same `@deprecated` comment is placed on both the generated const object and its derived union type.
+
+### 8. Custom Type Name Override
 
 ```csharp
 [TypeSharp("auth_response")]
@@ -540,7 +582,7 @@ export interface auth_response {
 }
 ```
 
-### 8. Multi-Project
+### 9. Multi-Project
 
 ```json
 {
@@ -549,32 +591,57 @@ export interface auth_response {
     "C:/MyApp/Domain/Domain.csproj",
     "C:/MyApp/Contracts/Contracts.csproj"
   ],
-  "outputPath": "./src/types"
+  "output": "./src/types"
 }
 ```
 
-### 9. Single Output File
+### 10. Single Output File
 
 ```typescript
 const config: TypeSharpConfig = {
   source: './Backend/Backend.csproj',
-  outputPath: './src/types',
-  singleOutputFile: true,
+  output: { path: './src/types', merge: true },
 };
 ```
 
-### 10. Custom Naming Conventions
+### 11. Custom Naming Conventions
 
 ```typescript
 const config: TypeSharpConfig = {
   source: './Backend/Backend.csproj',
-  outputPath: './src/types',
-  namingConvention: {
+  output: './src/types',
+  naming: {
     dir: 'kebab',
     file: 'camel',
   },
 };
 ```
+
+### 12. Watch Mode
+
+```bash
+npx typesharp generate --watch
+npx typesharp generate --watch --no-incremental
+```
+
+Watch mode performs an initial generation and then incrementally regenerates affected types when C# or project files change.
+
+### 13. Remote Git Repository
+
+```typescript
+const config: TypeSharpConfig = {
+  source: {
+    provider: 'github',
+    url: 'https://github.com/org/backend.git',
+    ref: 'main',
+    project: 'src/Domain/Domain.csproj',
+    token: '${GITHUB_TOKEN}',
+  },
+  output: './src/types',
+};
+```
+
+Supported providers are `github`, `gitlab`, and `azure-devops`. If `token` is omitted, TypeSharp also checks `TYPESHARP_TOKEN`.
 
 ## Type Mappings
 
@@ -614,7 +681,7 @@ const config: TypeSharpConfig = {
 ## Programmatic Usage
 
 ```typescript
-import { generate } from 'typesharp';
+import { generate } from '@siyavuyachagi/typesharp';
 
 async function generateTypes() {
   await generate('./path/to/config.ts');

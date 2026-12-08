@@ -5,6 +5,8 @@ import * as path from 'path';
 import { parseCSharpFiles } from '../../src/parser';
 import { generateTypeScriptFiles } from '../../src/generator';
 import type { TypeSharpConfig } from '../../src/types';
+import { mergeWithDefaults } from '../../src/core';
+import { ResolvedConfig } from '../../src/types/typesharp-config';
 
 let tmpDir: string;
 let outputDir: string;
@@ -26,13 +28,12 @@ function findFileContaining(dir: string, text: string): string | null {
     return files.find(f => fs.readFileSync(f, 'utf-8').includes(text)) ?? null;
 }
 
-function config(): TypeSharpConfig {
-    return {
+function config(): ResolvedConfig {
+    return mergeWithDefaults({
         source: [path.join(tmpDir, 'Test.csproj')],
-        outputPath: outputDir,
-        singleOutputFile: false,
-        namingConvention: 'camel',
-    };
+        output: outputDir,
+        naming: 'camel',
+    });
 }
 
 beforeAll(() => {

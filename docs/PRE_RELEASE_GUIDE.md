@@ -160,7 +160,7 @@ These are easy to miss. Check them explicitly every release:
 - [✓] **`bin/typesharp.js` shebang** — the `#!/usr/bin/env node` line must remain at the top; do not accidentally strip it
 - [✓] **Sample config in `createSampleConfig`** — if you added a new config option, add it to the sample config object in `src/core/index.ts` so `npx typesharp init` generates it for new users
 - [✓] **Default config values** — if a new option has a default, it must be in `DEFAULT_CONFIG` in `src/core/index.ts`, not just in the interface
-- [✓] **`fileSuffix: ''` in sample** — currently generates with an empty string. Decide if that should be omitted or kept for discoverability
+- [✓] **`output.suffix: ''` in sample** — currently generates with an empty suffix. Decide if it should be omitted or kept for discoverability
 - [✓] **CHANGELOG date** — easy to paste the wrong date if copying from a previous entry
 
 ---

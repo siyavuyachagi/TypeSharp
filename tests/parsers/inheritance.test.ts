@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { parseCSharpFiles } from '../../src/parser';
 import { makeTempProject, cleanupTempProjects } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 describe('Inheritance', () => {
   it('preserves class inheritance', async () => {
@@ -17,7 +18,7 @@ describe('Inheritance', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const child = results.flatMap(r => r.classes).find(c => c.name === 'Child');
     expect(child?.inheritsFrom).toBe('Base');
   });
@@ -32,7 +33,7 @@ describe('Inheritance', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'MyResult');
     expect(cls).toBeDefined();
     expect(cls!.inheritsFrom).toBeUndefined();
@@ -52,7 +53,7 @@ describe('Inheritance', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const child = results.flatMap(r => r.classes).find(c => c.name === 'Child');
     expect(child?.inheritsFrom).toBe('Base');
   });

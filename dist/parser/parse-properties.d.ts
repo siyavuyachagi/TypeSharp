@@ -1,4 +1,4 @@
-import { CSharpProperty } from "../types/index.js";
+import { CSharpProperty } from "../types/csharp-property.js";
 /**
  * Parse properties from class body
  */

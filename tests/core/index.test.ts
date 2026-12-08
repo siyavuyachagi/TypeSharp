@@ -12,29 +12,47 @@ describe("Generate default config", () => {
         const testSource = ['C:/test/project.csproj'];
         const tsConfig: TypeSharpConfig = {
             source: testSource,
-            outputPath: "./tests/.generated",
+            output: "./tests/.generated",
         };
 
         const jsConfig = {
             source: testSource,
-            outputPath: "./tests/.generated",
+            output: "./tests/.generated",
         }
 
         const jsonConfig = {
             "source": testSource,
-            "outputPath": "./app/types",
+            "output": "./app/types",
         }
 
         const configFiles = [tsConfig, jsConfig, jsonConfig]
         configFiles.forEach(config => {
             const outputConfig = mergeWithDefaults(config)
 
-            expect(outputConfig.singleOutputFile).toBeDefined()
-            expect(outputConfig.namingConvention).toBeDefined()
+            expect(outputConfig.naming).toBe('kebab')
+            expect(outputConfig.comments).toBe(false)
+            expect(outputConfig.output.merge).toBe(false)
+            expect(outputConfig.output.suffix).toBe('')
         })
     })
-})
 
+    it('maps deprecated flat keys onto the resolved config', () => {
+        const resolved = mergeWithDefaults({
+            source: ['C:/test/project.csproj'],
+            outputPath: './out',
+            namingConvention: 'camel',
+            singleOutputFile: true,
+            fileSuffix: '.dto',
+            includeComments: true,
+        })
+
+        expect(resolved.output.path).toBe('./out')
+        expect(resolved.naming).toBe('kebab')
+        expect(resolved.output.merge).toBe(false)
+        expect(resolved.output.suffix).toBe('')
+        expect(resolved.comments).toBe(false)
+    })
+})
 
 
 describe('createSampleConfig()', () => {
@@ -137,7 +155,7 @@ describe('CLI - Command Line Interface', () => {
             const content = fs.readFileSync(path.join(tmpDir, 'typesharp.config.ts'), 'utf-8')
             expect(content).toContain('TypeSharpConfig')
             expect(content).toContain('source:')
-            expect(content).toContain('outputPath:')
+            expect(content).toContain('output:')
         })
 
         it('generated .js config is valid JavaScript', () => {
@@ -254,7 +272,7 @@ describe('CLI - Command Line Interface', () => {
             const content = fs.readFileSync(path.join(tmpDir, 'typesharp.config.json'), 'utf-8')
             const parsed = JSON.parse(content)
             expect(parsed).toHaveProperty('source')
-            expect(parsed).toHaveProperty('outputPath')
+            expect(parsed).toHaveProperty('output')
         })
     })
 

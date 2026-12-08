@@ -6,19 +6,20 @@ import * as path from 'path'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { parseProperties } from '../../src/parser/parse-properties'
 import { generateTypeScriptFiles } from '../../src/generator'
-import type { ParseResult, TypeSharpConfig } from '../../src/types'
+import { mergeWithDefaults } from '../../src/core'
+import { ResolvedConfig } from '../../src/types/typesharp-config'
+import { ParseResult } from '../../src/types/parse-result'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 let outputDir: string
 
-function makeConfig(outputPath: string): TypeSharpConfig {
-    return {
+function makeConfig(outputPath: string): ResolvedConfig {
+    return mergeWithDefaults({
         source: outputPath,
-        outputPath,
-        singleOutputFile: false,
-        namingConvention: 'camel',
-    }
+        output: outputPath,
+        naming: 'camel',
+    })
 }
 
 function makeParseResult(className: string, classBody: string, outputDir: string): ParseResult {
@@ -29,7 +30,7 @@ function makeParseResult(className: string, classBody: string, outputDir: string
         relativePath: `${className}.cs`,
         classes: [{
             name: className,
-            properties: parseProperties(classBody),
+            properties: parseProperties(classBody, makeConfig(outputDir).comments),
             isEnum: false,
             isRecord: false,
         }]
@@ -54,7 +55,7 @@ describe('parseProperties() — #region tracking', () => {
             public string Username { get; set; }
             #endregion
         `
-        const props = parseProperties(body)
+        const props = parseProperties(body, makeConfig(outputDir).comments)
         expect(props.find(p => p.name === 'Id')?.region).toBe('Identity')
         expect(props.find(p => p.name === 'Username')?.region).toBe('Identity')
     })
@@ -66,7 +67,7 @@ describe('parseProperties() — #region tracking', () => {
             public string Email { get; set; }
             #endregion
         `
-        const props = parseProperties(body)
+        const props = parseProperties(body, makeConfig(outputDir).comments)
         expect(props.find(p => p.name === 'Id')?.region).toBeUndefined()
     })
 
@@ -79,7 +80,7 @@ describe('parseProperties() — #region tracking', () => {
             public string Email { get; set; }
             #endregion
         `
-        const props = parseProperties(body)
+        const props = parseProperties(body, makeConfig(outputDir).comments)
         expect(props.find(p => p.name === 'Id')?.region).toBe('Identity')
         expect(props.find(p => p.name === 'Email')?.region).toBe('Contact')
     })
@@ -91,7 +92,7 @@ describe('parseProperties() — #region tracking', () => {
             #endregion
             public string Extra { get; set; }
         `
-        const props = parseProperties(body)
+        const props = parseProperties(body, makeConfig(outputDir).comments)
         expect(props.find(p => p.name === 'Extra')?.region).toBeUndefined()
     })
 
@@ -100,7 +101,7 @@ describe('parseProperties() — #region tracking', () => {
             public string Id { get; set; }
             public string Name { get; set; }
         `
-        const props = parseProperties(body)
+        const props = parseProperties(body, makeConfig(outputDir).comments)
         props.forEach(p => expect(p.region).toBeUndefined())
     })
 
@@ -110,7 +111,7 @@ describe('parseProperties() — #region tracking', () => {
             public string Field { get; set; }
             #endregion
         `
-        const props = parseProperties(body)
+        const props = parseProperties(body, makeConfig(outputDir).comments)
         expect(props.find(p => p.name === 'Field')?.region).toBe('My Region Name')
     })
 })

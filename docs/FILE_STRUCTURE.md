@@ -34,17 +34,22 @@ typesharp/
 │   ├── helpers/                                        ✅ Shared utilities
 │   │   ├── change-tracker.ts
 │   │   ├── logger.ts
+│   │   ├── remote-resolver.ts
 │   │   └── watcher.ts
 │   ├── parser/
 │   │   ├── index.ts                                    ✅ C# file parsing
-│   │   ├── parse-classes-from-file.ts                  ✅ .sln/.slnx/.csproj resolution
+│   │   ├── parse-classes-from-file.ts                  ✅ Class parsing
+│   │   ├── parse-comments-handler.ts                   ✅ XML comment parsing
+│   │   ├── parse-enums.ts                              ✅ Enum parsing
 │   │   └── parse-properties.ts                         ✅ Property parsing logic
 │   ├── scripts/
 │   │   └── pre-uninstall.ts
 │   ├── types/
 │   │   ├── index.ts                                    ✅ Shared TypeScript types
-│   │   ├── naming-convention-config.ts                 ✅ NamingConventionConfig type
-│   │   ├── naming-convention.ts                        ✅ NamingConvention enum
+│   │   ├── csharp-class.ts                             ✅ Parsed C# class model
+│   │   ├── csharp-property.ts                          ✅ Parsed C# property model
+│   │   ├── generation-options.ts                       ✅ Generation metrics/options
+│   │   ├── parse-result.ts                             ✅ Parser result model
 │   │   └── typesharp-config.ts                         ✅ TypeSharpConfig interface
 │   └── index.ts                                        ✅ Barrel exports
 ├── tests/

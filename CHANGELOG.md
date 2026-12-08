@@ -11,6 +11,38 @@ TypeSharp parses C# projects directly, targeting classes and enums decorated wit
 
 ---
 
+## v1.0.0 - YYYY-MM-DD
+
+### Summary
+
+TypeSharp 1.0.0 is the first stable release of the direct C# to TypeScript generator.
+
+### Added
+
+- Stable public API and command-line interface for generating TypeScript types from C# models
+- Attribute-based class and enum discovery with name and union overrides
+- Support for classes, records, generics, inheritance, tuples, dictionaries, collections, regions, XML comments, and qualified C# names
+- Full and incremental generation modes with change tracking and stale output cleanup
+- Automatic cross-file imports, naming conventions, file suffixes, and configurable single-file output
+- Support for C# project, `.sln`, and `.slnx` sources
+- Remote Git source support for GitHub, GitLab, and Azure DevOps repositories, including branch/ref selection and environment-backed tokens
+- Watch mode for initial and incremental regeneration when C# or project files change
+- XML summary comments, `#region` preservation, `TimeSpan` mapping, and `[Obsolete]` JSDoc output
+- `[Obsolete]` support for classes, records, enums, and union enums, including optional deprecation messages
+- Consistent name-override resolution across inheritance and property types
+- ESLint, Prettier, test coverage tooling, and pre-uninstall cleanup
+
+### Changed
+
+- Promoted the package to the stable 1.0.0 API
+- Added grouped configuration keys: `output`, `naming`, and `comments`
+
+### Deprecated
+
+- `outputPath`, `singleOutputFile`, `fileSuffix`, `namingConvention`, `includeComments`, and `projectFiles` remain as compatibility fallbacks while the new grouped configuration keys take precedence
+
+---
+
 ## v0.2.8 - 2026-12-07
 
 ### Fixed

@@ -13,6 +13,7 @@ export function parseClassesFromFile(content, targetAnnotation, includeComments 
     for (const match of matches) {
         const startIndex = match.index;
         const afterAnnotation = cleanContent.substring(startIndex);
+        const obsolete = extractDeclarationObsoleteInfo(cleanContent, startIndex, afterAnnotation, match[0]);
         // Check if it's an enum
         const enumMatch = afterAnnotation.match(/^(?:\[[\w]+(?:\([^)]*\))?(?:\s*,\s*[^\]]+)?\]\s*)*public\s+enum\s+(\w+)/);
         if (enumMatch) {
@@ -23,6 +24,8 @@ export function parseClassesFromFile(content, targetAnnotation, includeComments 
                 if (includeComments) {
                     enumClass.summary = extractDocSummary(cleanContent, startIndex);
                 }
+                enumClass.isDeprecated = obsolete.isDeprecated;
+                enumClass.deprecationMessage = obsolete.deprecationMessage;
                 classes.push(enumClass);
             }
             continue;
@@ -88,7 +91,9 @@ export function parseClassesFromFile(content, targetAnnotation, includeComments 
                 isRecord: true,
                 genericParameters,
                 baseClassGenerics: resolvedInheritsFrom ? baseClassGenerics : undefined,
-                summary: includeComments ? extractDocSummary(cleanContent, startIndex) : undefined
+                summary: includeComments ? extractDocSummary(cleanContent, startIndex) : undefined,
+                isDeprecated: obsolete.isDeprecated,
+                deprecationMessage: obsolete.deprecationMessage
             });
             continue;
         }
@@ -125,7 +130,9 @@ export function parseClassesFromFile(content, targetAnnotation, includeComments 
                     isRecord: false,
                     genericParameters,
                     baseClassGenerics: resolvedInheritsFrom ? baseClassGenerics : undefined,
-                    summary: includeComments ? extractDocSummary(cleanContent, startIndex) : undefined
+                    summary: includeComments ? extractDocSummary(cleanContent, startIndex) : undefined,
+                    isDeprecated: obsolete.isDeprecated,
+                    deprecationMessage: obsolete.deprecationMessage
                 });
             }
         }
@@ -159,6 +166,40 @@ function hasUnionAttribute(cleanContent, startIndex, afterAnnotation, matchText)
         break;
     }
     return false;
+}
+/**
+ * Extract [Obsolete] information from the attributes surrounding a TypeSharp
+ * class, record, or enum declaration.
+ */
+function extractDeclarationObsoleteInfo(cleanContent, startIndex, afterAnnotation, matchText) {
+    const extract = (text) => {
+        const match = text.match(/\[\s*Obsolete(?:Attribute)?\s*(?:\(\s*"([^"]*)"\s*(?:,\s*(?:true|false))?\s*\))?\s*\]/i);
+        return match
+            ? { isDeprecated: true, deprecationMessage: match[1] ?? undefined }
+            : { isDeprecated: false };
+    };
+    const sameBracket = extract(matchText);
+    if (sameBracket.isDeprecated)
+        return sameBracket;
+    const declarationIndex = afterAnnotation.search(/\b(?:public\s+(?:sealed\s+|abstract\s+)?)?(?:class|record|enum)\b/);
+    const declarationPrefix = declarationIndex === -1 ? afterAnnotation : afterAnnotation.substring(0, declarationIndex);
+    const followingAttributes = extract(declarationPrefix);
+    if (followingAttributes.isDeprecated)
+        return followingAttributes;
+    const lines = cleanContent.substring(0, startIndex).split('\n');
+    for (let i = lines.length - 1; i >= 0; i--) {
+        const line = lines[i].trim();
+        if (line === '')
+            continue;
+        if (line.startsWith('[')) {
+            const beforeTypeSharp = extract(line);
+            if (beforeTypeSharp.isDeprecated)
+                return beforeTypeSharp;
+            continue;
+        }
+        break;
+    }
+    return { isDeprecated: false };
 }
 /**
  * Extract class body between curly braces

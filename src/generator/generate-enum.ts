@@ -1,4 +1,4 @@
-import { CSharpClass } from "../types/index.js";
+import { CSharpClass } from "../types/csharp-class.js";
 
 /**
  * Generate TypeScript enum
@@ -8,6 +8,7 @@ export function generateEnum(cls: CSharpClass): string {
         return generateUnionEnum(cls);
     }
 
+    const docComment = generateDeclarationDocComment(cls);
     const values = cls.enumValues || [];
     const enumValues = values
         .map(v => {
@@ -18,7 +19,7 @@ export function generateEnum(cls: CSharpClass): string {
         })
         .join(',\n');
 
-    return `export enum ${cls.name} {\n${enumValues}\n}`;
+    return `${docComment}export enum ${cls.name} {\n${enumValues}\n}`;
 }
 
 
@@ -29,9 +30,18 @@ export function generateEnum(cls: CSharpClass): string {
 function generateUnionEnum(cls: CSharpClass): string {
     const values = cls.enumValues || [];
     const entries = values.map(v => `  ${v}: '${v}'`).join(',\n');
+    const docComment = generateDeclarationDocComment(cls);
     return [
-        `export const ${cls.name} = {\n${entries}\n} as const;`,
+        `${docComment}export const ${cls.name} = {\n${entries}\n} as const;`,
         ``,
-        `export type ${cls.name} = typeof ${cls.name}[keyof typeof ${cls.name}];`
+        `${docComment}export type ${cls.name} = typeof ${cls.name}[keyof typeof ${cls.name}];`
     ].join('\n');
+}
+
+function generateDeclarationDocComment(cls: CSharpClass): string {
+    if (!cls.isDeprecated) return '';
+
+    return cls.deprecationMessage
+        ? `/** @deprecated ${cls.deprecationMessage} */\n`
+        : '/** @deprecated */\n';
 }

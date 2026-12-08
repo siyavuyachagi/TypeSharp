@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { generate, getExpectedTsFilePath } from '../../src/core';
+import { generate, getExpectedTsFilePath, mergeWithDefaults } from '../../src/core';
 import type { TypeSharpConfig } from '../../src/types';
 
 describe('getExpectedTsFilePath — separator-agnostic matching', () => {
@@ -12,38 +12,36 @@ describe('getExpectedTsFilePath — separator-agnostic matching', () => {
     // form of this bug is Windows-only (native-separator .sln-derived source
     // vs. forward-slash glob() output), but mixed/relative separator forms
     // are reproducible on any OS and hit the same normalize() code path.
-    it('matches when the C# file path uses forward slashes throughout', () => {
+    it('matches when the C# file path uses forward slashes throughout', async () => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-tracker-path-'));
         const projectDir = path.join(dir, 'MyApp');
         fs.mkdirSync(projectDir, { recursive: true });
 
-        const config: TypeSharpConfig = {
+        const config = mergeWithDefaults({
             source: path.join(projectDir, 'MyApp.csproj'),
-            outputPath: path.join(dir, 'out'),
-            singleOutputFile: false,
-            namingConvention: 'camel',
-        };
+            output: path.join(dir, 'out'),
+            naming: 'camel',
+        });
 
         const csharpFilePath = path.join(projectDir, 'User.cs').split(path.sep).join('/');
 
-        const result = getExpectedTsFilePath(config, csharpFilePath);
+        const result = await getExpectedTsFilePath(config, csharpFilePath);
         expect(result).toBeDefined();
         expect(result?.toLowerCase()).toContain('user');
 
         fs.rmSync(dir, { recursive: true, force: true });
     });
 
-    it('returns undefined when the file does not belong to any configured source project', () => {
+    it('returns undefined when the file does not belong to any configured source project', async () => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-tracker-path2-'));
 
-        const config: TypeSharpConfig = {
+        const config = mergeWithDefaults({
             source: path.join(dir, 'OtherApp', 'OtherApp.csproj'),
-            outputPath: path.join(dir, 'out'),
-            singleOutputFile: false,
-            namingConvention: 'camel',
-        };
+            output: path.join(dir, 'out'),
+            naming: 'camel',
+        });
 
-        const result = getExpectedTsFilePath(config, path.join(dir, 'MyApp', 'User.cs'));
+        const result = await getExpectedTsFilePath(config, path.join(dir, 'MyApp', 'User.cs'));
         expect(result).toBeUndefined();
 
         fs.rmSync(dir, { recursive: true, force: true });

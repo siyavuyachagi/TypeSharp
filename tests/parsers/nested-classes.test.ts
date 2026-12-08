@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { parseCSharpFiles } from '../../src/parser';
 import { makeTempProject, cleanupTempProjects } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 describe('Nested classes', () => {
   it('extracts nested annotated class as standalone interface', async () => {
@@ -19,7 +20,7 @@ describe('Nested classes', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const classes = results.flatMap(r => r.classes);
 
     const user = classes.find(c => c.name === 'User');
@@ -44,7 +45,7 @@ describe('Nested classes', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const classes = results.flatMap(r => r.classes);
 
     const authResponse = classes.find(c => c.name === 'AuthResponse');
@@ -73,7 +74,7 @@ describe('Nested classes', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const classes = results.flatMap(r => r.classes);
 
     const authResponse = classes.find(c => c.name === 'AuthResponse');
@@ -97,7 +98,7 @@ describe('Nested classes', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const classes = results.flatMap(r => r.classes);
 
     const authUser = classes.find(c => c.name === 'AuthUser');

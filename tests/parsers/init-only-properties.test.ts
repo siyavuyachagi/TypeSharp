@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { parseCSharpFiles } from '../../src/parser';
 import { makeTempProject, cleanupTempProjects } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 describe('init-only properties', () => {
   it('parses init-only properties as normal properties', async () => {
@@ -15,7 +16,7 @@ describe('init-only properties', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'LoginCommand');
     expect(cls).toBeDefined();
     expect(cls!.properties.find(p => p.name === 'Email')).toBeDefined();
@@ -35,7 +36,7 @@ describe('init-only properties', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'LoginCommand');
     expect(cls!.properties.find(p => p.name === 'Email')?.type).toBe('string');
     expect(cls!.properties.find(p => p.name === 'Password')?.type).toBe('string');
@@ -53,7 +54,7 @@ describe('init-only properties', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'ProfileCommand');
     expect(cls!.properties.find(p => p.name === 'Username')?.isNullable).toBe(false);
     expect(cls!.properties.find(p => p.name === 'Bio')?.isNullable).toBe(true);
@@ -71,7 +72,7 @@ describe('init-only properties', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'LoginCommand');
     expect(cls!.properties.find(p => p.name === 'Password')).toBeUndefined();
     expect(cls!.properties.find(p => p.name === 'Email')).toBeDefined();
@@ -88,7 +89,7 @@ describe('init-only properties', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'EventCommand');
     expect(cls!.properties.find(p => p.name === 'ScheduledAt')?.type).toBe('Date');
   });
@@ -106,7 +107,7 @@ describe('init-only properties', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'LoginCommand');
     const username = cls!.properties.find(p => p.name === 'Username');
     expect(username?.isDeprecated).toBe(true);
@@ -124,7 +125,7 @@ describe('init-only properties', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'LoginCommand');
     expect(cls).toBeDefined();
     expect(cls!.inheritsFrom).toBeUndefined();

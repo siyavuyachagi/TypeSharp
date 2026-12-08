@@ -46,7 +46,7 @@ export const logger = {
     tree(items: string[], methodName: string = 'generate', level: LogLevel = 'info', label?: string): void {
         const icon = ICONS[level];
         const lvlTag = LEVELS[level](pad(`[${level.toUpperCase()}]`, LEVEL_WIDTH));
-        const locTag = chalk.magenta(pad(`[${methodName}]`, LOC_WIDTH));
+        const locTag = chalk.magenta(pad(`[${methodName}()]`, LOC_WIDTH));
         console.log(`${icon}  ${lvlTag}  ${locTag}`);
         if (label) {
             console.log(`${' '.repeat(40)}${chalk.white(label)}`);

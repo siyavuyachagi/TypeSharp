@@ -6,12 +6,12 @@ import { logger } from '../helpers/logger.js';
  * Generate TypeScript files from parsed C# classes
  */
 export function generateTypeScriptFiles(config, parseResults, changedFiles) {
-    const outputPath = config.outputPath;
+    const outputPath = config.output.path;
     applyTypeNameOverrides(parseResults);
     if (!fs.existsSync(outputPath)) {
         fs.mkdirSync(outputPath, { recursive: true });
     }
-    if (config.singleOutputFile) {
+    if (config.output.merge) {
         const allClasses = parseResults.flatMap(r => r.classes);
         return generateSingleFile(allClasses, outputPath);
     }
@@ -227,7 +227,19 @@ function generateInterface(cls) {
             : '';
         extendsClause = ` extends ${cls.inheritsFrom}${baseGenerics}`;
     }
-    const docComment = cls.summary ? `/**\n * ${cls.summary}\n */\n` : '';
+    const docLines = [];
+    if (cls.summary)
+        docLines.push(cls.summary);
+    if (cls.isDeprecated) {
+        docLines.push(cls.deprecationMessage
+            ? `@deprecated ${cls.deprecationMessage}`
+            : '@deprecated');
+    }
+    const docComment = docLines.length === 0
+        ? ''
+        : docLines.length === 1
+            ? `/** ${docLines[0]} */\n`
+            : `/**\n${docLines.map(line => ` * ${line}`).join('\n')}\n */\n`;
     const body = generateInterfaceBody(cls.properties);
     return `${docComment}export interface ${cls.name}${genericParams}${extendsClause} {\n${body}\n}`;
 }

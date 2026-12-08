@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { parseCSharpFiles } from '../../src/parser';
 import { makeTempProject, cleanupTempProjects } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 describe('[Union] enum support', () => {
   it('sets isUnion: true when [TypeSharp][Union] decorates an enum', async () => {
@@ -11,8 +12,8 @@ describe('[Union] enum support', () => {
         public enum Status { Active, Inactive }
       }
     `);
-
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Status');
     expect(cls).toBeDefined();
     expect(cls!.isEnum).toBe(true);
@@ -28,7 +29,7 @@ describe('[Union] enum support', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Status');
     expect(cls).toBeDefined();
     expect(cls!.isUnion).toBe(true);
@@ -42,7 +43,7 @@ describe('[Union] enum support', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Direction');
     expect(cls?.isUnion).toBe(true);
   });
@@ -55,7 +56,7 @@ describe('[Union] enum support', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'UserRoleCode');
     expect(cls).toBeDefined();
     expect(cls!.isUnion).toBeFalsy();
@@ -69,7 +70,7 @@ describe('[Union] enum support', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Ignored');
     expect(cls).toBeUndefined();
   });
@@ -83,7 +84,7 @@ describe('[Union] enum support', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'status_type');
     expect(cls).toBeDefined();
     expect(cls!.isUnion).toBe(true);
@@ -99,7 +100,7 @@ describe('[Union] enum support', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'OrderStatus');
     expect(cls!.enumValues).toEqual(['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled']);
   });
@@ -112,7 +113,7 @@ describe('[Union] enum support', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Status');
     expect(cls).toBeDefined();
     expect(cls!.isUnion).toBe(true);
@@ -126,7 +127,7 @@ describe('[Union] enum support', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'my_status');
     expect(cls).toBeDefined();
     expect(cls!.isUnion).toBe(true);

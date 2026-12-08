@@ -1,4 +1,4 @@
-import { CSharpClass } from "../types/index.js";
+import { CSharpClass } from "../types/csharp-class.js";
 /**
  * Generate TypeScript enum
  */

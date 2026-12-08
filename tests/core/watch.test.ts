@@ -7,17 +7,19 @@ import * as path from 'path'
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
 
-vi.mock('../../src/core/index.ts', () => ({
+vi.mock('../../src/core/index.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/core/index.ts')>()),
   generate: vi.fn(),
   loadConfig: vi.fn(),
 }))
 
-vi.mock('../../src/helpers/watcher.ts', () => ({
+vi.mock('../../src/helpers/watcher.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/helpers/watcher.ts')>()),
   watchDirectory: vi.fn(),
 }))
 
 import { startWatch } from '../../src/core/watch.ts'
-import { generate, loadConfig } from '../../src/core/index.ts'
+import { generate, loadConfig, mergeWithDefaults } from '../../src/core/index.ts'
 import { watchDirectory } from '../../src/helpers/watcher.ts'
 
 const mockGenerate = vi.mocked(generate)
@@ -56,10 +58,12 @@ describe('startWatch', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-watch-test-'))
     vi.clearAllMocks()
     mockGenerate.mockResolvedValue(undefined)
-    mockLoadConfig.mockResolvedValue({
-      source: './src',
-      outputPath: path.join(tmpDir, 'out'),
-    })
+    mockLoadConfig.mockResolvedValue(
+      mergeWithDefaults({
+        source: './src',
+        output: path.join(tmpDir, 'out'),
+      })
+    )
   })
 
   afterEach(() => {

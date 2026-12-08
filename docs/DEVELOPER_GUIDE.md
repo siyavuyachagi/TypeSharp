@@ -34,7 +34,7 @@ TypeSharp reads annotated C# classes and emits TypeScript interfaces and enums �
         ↓
  generator/index.ts       ← emits .ts interfaces & enums
         ↓
-   outputPath/
+   output.path/
 ```
 
 ---
@@ -179,7 +179,7 @@ chore(release): bump version to 1.2.0
 | ------------ | ---------------------- | -------------------------------------- |
 | Source files | `kebab-case`           | `resolve-project-files-from-source.ts` |
 | Test files   | `kebab-case` + `.test` | `parser.test.ts`                       |
-| Type files   | `kebab-case`           | `naming-convention-config.ts`          |
+| Type files   | `kebab-case`           | `typesharp-config.ts`                  |
 | Config files | `kebab-case`           | `typesharp.config.ts`                  |
 | Directories  | `kebab-case`           | `src/parser/`                          |
 
@@ -187,7 +187,7 @@ chore(release): bump version to 1.2.0
 
 | Item                           | Convention             | Example                                     |
 | ------------------------------ | ---------------------- | ------------------------------------------- |
-| Variables & parameters         | `camelCase`            | `projectFiles`, `outputPath`                |
+| Variables & parameters         | `camelCase`            | `config.source`, `config.output.path`       |
 | Functions                      | `camelCase`            | `parseCSharpFiles()`, `mergeWithDefaults()` |
 | Classes                        | `PascalCase`           | `TypeSharpConfig`                           |
 | Interfaces                     | `PascalCase`           | `CSharpClass`, `ParseResult`                |
@@ -199,11 +199,11 @@ chore(release): bump version to 1.2.0
 
 ### 5.3 Generated Output Files
 
-Controlled by the `namingConvention` config option:
+Controlled by the `naming` config option:
 
 | Convention        | Output filename   |
 | ----------------- | ----------------- |
-| `camel` (default) | `userProfile.ts`  |
+| `camel`           | `userProfile.ts`  |
 | `kebab`           | `user-profile.ts` |
 | `pascal`          | `UserProfile.ts`  |
 | `snake`           | `user_profile.ts` |
@@ -211,7 +211,7 @@ Controlled by the `namingConvention` config option:
 When using `NamingConventionConfig` (object form), `dir` and `file` can differ:
 
 ```ts
-namingConvention: {
+naming: {
   dir: 'snake',   // directory names → my_feature/
   file: 'kebab',  // file names      → user-profile.ts
 }
@@ -221,14 +221,19 @@ namingConvention: {
 
 ## 6. Configuration Reference
 
-| Field              | Type                                         | Required | Default       | Notes                                    |
-| ------------------ | -------------------------------------------- | -------- | ------------- | ---------------------------------------- |
-| `source`           | `string \| string[]`                         | ✅       | —             | Path(s) to `.csproj`, `.sln`, or `.slnx` |
-| `outputPath`       | `string`                                     | ✅       | —             | Where generated `.ts` files go           |
-| `singleOutputFile` | `boolean`                                    | No       | `false`       | Merge all types into `types.ts`          |
-| `namingConvention` | `NamingConvention \| NamingConventionConfig` | No       | `"camel"`     | File and directory naming                |
-| `fileSuffix`       | `string`                                     | No       | `""`          | Suffix appended to output filenames      |
-| `projectFiles`     | `string \| string[]`                         | No       | —             | ⚠️ Deprecated — use `source`             |
+| Field              | Type                                         | Required | Default   | Notes                                             |
+| ------------------ | -------------------------------------------- | -------- | --------- | ------------------------------------------------- |
+| `source`           | `string \| string[]`                         | ✅       | —         | Path(s) to `.csproj`, `.sln`, or `.slnx`          |
+| `source`           | `string \| string[] \| Remote`               | ✅       | —         | Local project/solution paths or remote repository |
+| `output`           | `string \| OutputOptions`                    | ✅       | —         | Output path, merge mode, and suffix               |
+| `naming`           | `NamingConvention \| NamingConventionConfig` | No       | `"kebab"` | Property, file, and directory naming              |
+| `comments`         | `boolean`                                    | No       | `false`   | Include XML documentation summaries               |
+| `outputPath`       | `string`                                     | No       | —         | ⚠️ Deprecated — use `output`                      |
+| `singleOutputFile` | `boolean`                                    | No       | —         | ⚠️ Deprecated — use `output.merge`                |
+| `namingConvention` | `NamingConvention \| NamingConventionConfig` | No       | —         | ⚠️ Deprecated — use `naming`                      |
+| `includeComments`  | `boolean`                                    | No       | —         | ⚠️ Deprecated — use `comments`                    |
+| `fileSuffix`       | `string`                                     | No       | —         | ⚠️ Deprecated — use `output.suffix`               |
+| `projectFiles`     | `string \| string[]`                         | No       | —         | ⚠️ Deprecated — use `source`                      |
 
 > ⚠️ **Deprecated:** `projectFiles` is deprecated. Rename it to `source`. It will be removed in a future major version.
 
