@@ -108,7 +108,7 @@ typesharp generate
 
 #### `source`
 
-Accepts a single path, an array of local paths, or one remote repository. Local sources support `.csproj`, `.sln`, and `.slnx` files.
+Accepts a local path, a remote repository, or an array containing both local paths and remote repositories. Local sources support `.csproj`, `.sln`, and `.slnx` files.
 
 ```json
 { "source": "C:/MyApp/MyApp.sln" }
@@ -116,6 +116,20 @@ Accepts a single path, an array of local paths, or one remote repository. Local 
 
 ```json
 { "source": ["C:/MyApp/Api/Api.csproj", "C:/MyApp/Domain/Domain.csproj"] }
+```
+
+```json
+{
+  "source": [
+    "C:/MyApp/Api/Api.csproj",
+    {
+      "provider": "gitlab",
+      "url": "https://gitlab.com/org/shared-models.git",
+      "ref": "main",
+      "project": "src/Domain/Domain.csproj"
+    }
+  ]
+}
 ```
 
 Remote repositories are represented by one `Remote` object:
@@ -134,6 +148,8 @@ Remote repositories are represented by one `Remote` object:
 ```
 
 Supported providers are `github`, `gitlab`, and `azure-devops`. `project` is optional; when omitted, all `.csproj` files in the repository are scanned. Tokens may use `${ENV_VAR}` expansion, or fall back to `TYPESHARP_TOKEN`.
+
+Remote clones are cached locally under `node_modules/.cache/typesharp` and refreshed for each generation. Remote synchronization in an interactive terminal uses a progress spinner.
 
 #### `output`
 

@@ -4,7 +4,7 @@ import { glob } from 'glob';
 import { ResolvedConfig } from '../types/typesharp-config.js';
 import { parseClassesFromFile } from './parse-classes-from-file.js';
 import { ParseResult } from '../types/parse-result.js';
-import { resolveSourceEntries } from '../helpers/remote-resolver.js';
+import { resolveSourceEntries } from '../core/remote-resolver.js';
 
 
 

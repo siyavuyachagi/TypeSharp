@@ -67,9 +67,9 @@ export interface TypeSharpConfig {
      * C# source(s) to scan. Either:
      * - local path(s) to `.csproj` or `.sln` file(s)
      * - a single `Remote` git repository, cloned into a cache before scanning
+     * - a mixed array of local paths and remote repositories
      *
      * When a `.sln` is provided, TypeSharp automatically discovers all projects within it.
-     * Remote sources are used on their own and cannot be mixed with local paths.
      *
      * Replaces the deprecated `projectFiles` option.
      * @example
@@ -85,7 +85,7 @@ export interface TypeSharpConfig {
      *      project: "src/Api/Api.csproj", 
      *  }
      */
-    source: string | string[] | Remote;
+    source: string | Remote | (string | Remote)[];
 
     /**
      * Where and how TypeScript files are generated.

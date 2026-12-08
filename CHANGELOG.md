@@ -26,6 +26,7 @@ TypeSharp 1.0.0 is the first stable release of the direct C# to TypeScript gener
 - Automatic cross-file imports, naming conventions, file suffixes, and configurable single-file output
 - Support for C# project, `.sln`, and `.slnx` sources
 - Remote Git source support for GitHub, GitLab, and Azure DevOps repositories, including branch/ref selection and environment-backed tokens
+- Mixed local and remote `source` arrays, with per-run remote cache refresh and an interactive terminal sync spinner
 - Watch mode for initial and incremental regeneration when C# or project files change
 - XML summary comments, `#region` preservation, `TimeSpan` mapping, and `[Obsolete]` JSDoc output
 - `[Obsolete]` support for classes, records, enums, and union enums, including optional deprecation messages

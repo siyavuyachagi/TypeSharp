@@ -6,7 +6,7 @@ import { OutputOptions, ResolvedConfig, TypeSharpConfig } from '../types/typesha
 import { pathToFileURL } from 'url';
 import { logger } from '../helpers/logger.js';
 import { ParseResult } from '../types/parse-result.js';
-import { resolveSourceEntries } from '../helpers/remote-resolver.js';
+import { resetRemoteCache, resolveSourceEntries } from './remote-resolver.js';
 import KNOWN_CONFIG_FILES from '../const/KNOWN_CONFIG_FILES.js';
 
 // export const KNOWN_CONFIG_FILES = [
@@ -142,6 +142,8 @@ export async function getExpectedTsFilePath(config: ResolvedConfig, csharpFilePa
 
 export async function generate(configPath?: string, incremental: boolean = true): Promise<void> {
   try {
+    resetRemoteCache();
+
     console.log('\n');
     logger.info('generate', 'TypeSharp - Starting generation...');
 
@@ -264,10 +266,7 @@ export function cleanOutputDirectory(dir: string) {
 async function removeCorrespondingTsFile(config: ResolvedConfig, csharpFilePath: string): Promise<void> {
   const tsFilePath = await getExpectedTsFilePath(config, csharpFilePath);
 
-  if (!tsFilePath) {
-    logger.warn('removeCorrespondingTsFile', `Could not resolve source project for deleted file: ${logger.shortPath(csharpFilePath)}`)
-    return;
-  }
+  if (!tsFilePath) return;
 
   if (fs.existsSync(tsFilePath)) {
     fs.unlinkSync(tsFilePath);

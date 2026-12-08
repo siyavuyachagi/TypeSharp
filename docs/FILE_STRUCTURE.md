@@ -27,6 +27,7 @@ typesharp/
 │   ├── core/
 │   │   ├── create-sample-config.ts                     ✅ Sample config generation (init command)
 │   │   ├── index.ts                                    ✅ Config loading, merging, generate()
+│   │   ├── remote-resolver.ts                          ✅ Remote Git clone, refresh, and project resolution
 │   │   └── watch.ts                                    ✅ Watch mode implementation
 │   ├── generator/
 │   │   ├── generate-enum.ts
@@ -34,7 +35,7 @@ typesharp/
 │   ├── helpers/                                        ✅ Shared utilities
 │   │   ├── change-tracker.ts
 │   │   ├── logger.ts
-│   │   ├── remote-resolver.ts
+│   │   ├── spinner.ts                                  ✅ TTY progress indicator
 │   │   └── watcher.ts
 │   ├── parser/
 │   │   ├── index.ts                                    ✅ C# file parsing

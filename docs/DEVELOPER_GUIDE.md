@@ -223,8 +223,7 @@ naming: {
 
 | Field              | Type                                         | Required | Default   | Notes                                             |
 | ------------------ | -------------------------------------------- | -------- | --------- | ------------------------------------------------- |
-| `source`           | `string \| string[]`                         | ✅       | —         | Path(s) to `.csproj`, `.sln`, or `.slnx`          |
-| `source`           | `string \| string[] \| Remote`               | ✅       | —         | Local project/solution paths or remote repository |
+| `source`           | `string \| Remote \| (string \| Remote)[]`  | ✅       | —         | Local paths and/or remote Git repositories       |
 | `output`           | `string \| OutputOptions`                    | ✅       | —         | Output path, merge mode, and suffix               |
 | `naming`           | `NamingConvention \| NamingConventionConfig` | No       | `"kebab"` | Property, file, and directory naming              |
 | `comments`         | `boolean`                                    | No       | `false`   | Include XML documentation summaries               |

@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { glob } from 'glob';
 import { parseClassesFromFile } from './parse-classes-from-file.js';
-import { resolveSourceEntries } from '../helpers/remote-resolver.js';
+import { resolveSourceEntries } from '../core/remote-resolver.js';
 /**
  * Parse C# files in the target project(s)
  */

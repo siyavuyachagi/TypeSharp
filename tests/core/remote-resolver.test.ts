@@ -12,7 +12,7 @@ vi.mock('node:fs', async (importOriginal) => ({
     existsSync: existsSyncMock,
 }))
 
-import { resolveRemote } from '../../src/helpers/remote-resolver'
+import { resetRemoteCache, resolveRemote } from '../../src/core/remote-resolver'
 import type { Remote } from '../../src/types/typesharp-config'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -29,6 +29,7 @@ const gitArgs = () => execFileMock.mock.calls.map(c => c[1] as string[])
 const b64 = (s: string) => Buffer.from(s).toString('base64')
 
 beforeEach(() => {
+    resetRemoteCache()
     vi.clearAllMocks()
     delete process.env.TYPESHARP_TOKEN
     delete process.env.MY_TOKEN

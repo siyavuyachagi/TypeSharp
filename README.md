@@ -643,6 +643,8 @@ const config: TypeSharpConfig = {
 
 Supported providers are `github`, `gitlab`, and `azure-devops`. If `token` is omitted, TypeSharp also checks `TYPESHARP_TOKEN`.
 
+Local paths and remote repository objects can also be combined in a `source` array. Remote clones are refreshed for each generation or watch cycle and use a progress spinner in interactive terminals.
+
 ## Type Mappings
 
 ### Primitives & Common Types
