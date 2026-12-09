@@ -6,11 +6,6 @@ import { pathToFileURL } from 'url';
 import { logger } from '../helpers/logger.js';
 import { resetRemoteCache, resolveSourceEntries } from './remote-resolver.js';
 import KNOWN_CONFIG_FILES from '../const/KNOWN_CONFIG_FILES.js';
-// export const KNOWN_CONFIG_FILES = [
-//   'typesharp.config.ts',
-//   'typesharp.config.js',
-//   'typesharp.config.json'
-// ];
 /**
  * Default configuration values
  */
@@ -23,10 +18,18 @@ const DEFAULT_OUTPUT = {
     merge: false,
     suffix: '',
 };
+/** Loads `<cwd>/.env` into `process.env` when present. Existing variables are never overridden. */
+function loadDotEnv(cwd = process.cwd()) {
+    const file = path.join(cwd, '.env');
+    if (fs.existsSync(file) && typeof process.loadEnvFile === 'function') {
+        process.loadEnvFile(file);
+    }
+}
 /**
  * Load configuration from a file
  */
 async function loadConfigFromFile(filePath) {
+    loadDotEnv();
     const ext = path.extname(filePath);
     if (ext === '.json') {
         const content = fs.readFileSync(filePath, 'utf-8');

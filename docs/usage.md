@@ -147,7 +147,37 @@ Remote repositories are represented by one `Remote` object:
 }
 ```
 
-Supported providers are `github`, `gitlab`, and `azure-devops`. `project` is optional; when omitted, all `.csproj` files in the repository are scanned. Tokens may use `${ENV_VAR}` expansion, or fall back to `TYPESHARP_TOKEN`.
+`url` must be an HTTPS Git clone URL. `ref` is an optional branch or tag. `project`, when provided, is a `.csproj`, `.sln`, or `.slnx` path (or project glob) relative to the repository root; if omitted, TypeSharp scans all `.csproj` files in the clone. Supported providers are `github`, `gitlab`, and `azure-devops`.
+
+#### GitHub authentication
+
+Public repositories can be used without a token. For a private repository, create a GitHub personal access token that can read the repository:
+
+- **Fine-grained token:** grant access to the target repository and set **Contents** to **Read-only** (Metadata read access is also required and is included by default).
+- **Classic token:** use the `repo` scope for private repository access.
+
+Store the token in an environment variable rather than writing it directly into the config. The `${ENV_VAR}` value in the example is expanded by TypeSharp when it runs. Set `GITHUB_TOKEN` before running the CLI:
+
+```powershell
+$secureToken = Read-Host "GitHub token" -AsSecureString
+$env:GITHUB_TOKEN = [System.Net.NetworkCredential]::new("", $secureToken).Password
+npx typesharp generate
+Remove-Item Env:GITHUB_TOKEN
+Remove-Variable secureToken
+```
+
+In Bash or Zsh:
+
+```bash
+read -rsp "GitHub token: " GITHUB_TOKEN; echo
+export GITHUB_TOKEN
+npx typesharp generate
+unset GITHUB_TOKEN
+```
+
+For CI, add the token as a protected/secret environment variable in your CI provider and expose it to the TypeSharp process as `GITHUB_TOKEN`. Alternatively, omit `token` from the config and set `TYPESHARP_TOKEN`; this fallback applies to GitHub, GitLab, and Azure DevOps. Do not commit tokens to source control. Avoid printing them in logs or shell history, and revoke them if accidentally exposed.
+
+GitLab and Azure DevOps use the same `token` / `TYPESHARP_TOKEN` setup; create a token with read access to the repository. TypeSharp uses the provider value to select the Git HTTPS authentication format.
 
 Remote clones are cached locally under `node_modules/.cache/typesharp` and refreshed for each generation. Remote synchronization in an interactive terminal uses a progress spinner.
 

@@ -172,7 +172,7 @@ For more advanced usage [docs/USAGE](docs/USAGE.md)
 
 | Option             | Type                                      | Default    | Description                                                   |
 | ------------------ | ----------------------------------------- | ---------- | ------------------------------------------------------------- |
-| `source`  | `string \| string[] \| Remote`                       | _required_ | Local `.csproj`, `.sln`, or `.slnx` path(s), or a remote repository |
+| `source`  | `string \| Remote \| (string \| Remote)[]`          | _required_ | Local project/solution paths and/or remote repositories             |
 | `output`  | `string \| { path, merge?, suffix? }`                | _required_ | Output path and merge/suffix options                                |
 | `naming`  | `NamingConvention \| { dir, file }`                  | `'kebab'`  | Property/file/directory naming: `kebab`, `camel`, `pascal`, `snake` |
 | `comments`| `boolean`                                            | `false`    | Include XML doc summaries as JSDoc                                  |
@@ -641,7 +641,9 @@ const config: TypeSharpConfig = {
 };
 ```
 
-Supported providers are `github`, `gitlab`, and `azure-devops`. If `token` is omitted, TypeSharp also checks `TYPESHARP_TOKEN`.
+For a public GitHub repository, no token is needed. For a private repository, use a GitHub token with read access to that repository (fine-grained: **Contents: Read-only**; classic: `repo` scope). Set it as an environment variable and reference it from the config; do not put the literal token in a committed config:
+
+TypeSharp expands `${GITHUB_TOKEN}` at runtime. If `token` is omitted, it checks `TYPESHARP_TOKEN` instead. For GitLab and Azure DevOps, use a token with repository read access in the same way. See the [remote source and authentication guide](docs/USAGE.md#github-authentication) for secure shell setup and CI instructions.
 
 Local paths and remote repository objects can also be combined in a `source` array. Remote clones are refreshed for each generation or watch cycle and use a progress spinner in interactive terminals.
 

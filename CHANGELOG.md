@@ -11,7 +11,7 @@ TypeSharp parses C# projects directly, targeting classes and enums decorated wit
 
 ---
 
-## v1.0.0 - YYYY-MM-DD
+## v1.0.0 - 2026-12-09
 
 ### Summary
 
