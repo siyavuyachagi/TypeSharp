@@ -5,6 +5,7 @@ import * as path from 'path';
 import { parseCSharpFiles } from '../../src/parser';
 import { generateTypeScriptFiles } from '../../src/generator';
 import { makeTempProject, cleanupTempProjects, makeTempProjectWithFiles } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 const CS_SOURCE = `
 namespace Test {
@@ -71,10 +72,10 @@ namespace Test {
     }
 }
 `;
-describe('includeComments option', () => {
+describe('comments option', () => {
     it('defaults to false — no summaries captured when omitted', async () => {
         const { csproj } = makeTempProject(CS_SOURCE);
-        const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+        const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
         const classes = results.flatMap(r => r.classes);
 
         const role = classes.find(c => c.name === 'RoleCode');
@@ -86,9 +87,9 @@ describe('includeComments option', () => {
         expect(user?.properties.find(p => p.name === 'Name')?.summary).toBeUndefined();
     });
 
-    it('captures class and property summaries when includeComments is true', async () => {
+    it('captures class and property summaries when comments is true', async () => {
         const { csproj } = makeTempProject(CS_SOURCE);
-        const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out', includeComments: true });
+        const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out', comments: true }));
         const user = results.flatMap(r => r.classes).find(c => c.name === 'UserDto');
 
         expect(user?.summary).toBe('A basic user profile');
@@ -98,7 +99,7 @@ describe('includeComments option', () => {
 
     it('captures enum-level and per-member summaries without corrupting comma-bearing member text', async () => {
         const { csproj } = makeTempProject(CS_SOURCE);
-        const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out', includeComments: true });
+        const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out', comments: true }));
         const role = results.flatMap(r => r.classes).find(c => c.name === 'RoleCode');
 
         expect(role?.summary).toBe('Represents a user role in the system');
@@ -108,11 +109,11 @@ describe('includeComments option', () => {
         expect(role?.enumValueSummaries?.['Player']).toBeUndefined();
     });
 
-    it('emits per-member JSDoc in generated enum output when includeComments is true', async () => {
+    it('emits per-member JSDoc in generated enum output when comments is true', async () => {
         const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-comments-gen-'));
         try {
             const { csproj } = makeTempProjectWithFiles({ 'RoleCode.cs': ROLE_CS_SOURCE, 'UserDto.cs': USER_CS_SOURCE, });
-            const config = { source: csproj, outputPath: outputDir, singleOutputFile: false, namingConvention: 'camel' as const, includeComments: true, };
+            const config = mergeWithDefaults({ source: csproj, output: outputDir, naming: 'camel', comments: true });
             const results = await parseCSharpFiles(config); generateTypeScriptFiles(config, results); const files = fs.readdirSync(outputDir, { recursive: true, }) as string[];
             const roleFile = files.find(f => path.basename(f).toLowerCase() === 'rolecode.ts');
             expect(roleFile).toBeDefined(); const content = fs.readFileSync(path.join(outputDir, roleFile as string), 'utf-8');
@@ -123,11 +124,11 @@ describe('includeComments option', () => {
         }
     });
 
-    it('omits JSDoc from generated enum output when includeComments is false (default)', async () => {
+    it('omits JSDoc from generated enum output when comments is false (default)', async () => {
         const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-no-comments-gen-'));
         try {
             const { csproj } = makeTempProjectWithFiles({ 'RoleCode.cs': ROLE_CS_SOURCE, 'UserDto.cs': USER_CS_SOURCE, });
-            const config = { source: csproj, outputPath: outputDir, singleOutputFile: false, namingConvention: 'camel' as const, };
+            const config = mergeWithDefaults({ source: csproj, output: outputDir, naming: 'camel' });
             const results = await parseCSharpFiles(config); generateTypeScriptFiles(config, results);
             const files = fs.readdirSync(outputDir, { recursive: true, }) as string[]; const roleFile = files.find(f => path.basename(f).toLowerCase() === 'rolecode.ts');
             expect(roleFile).toBeDefined();

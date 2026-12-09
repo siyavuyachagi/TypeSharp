@@ -74,9 +74,9 @@ import type { TypeSharpConfig } from '@siyavuyachagi/typesharp';
 
 const config: TypeSharpConfig = {
   source: ['C:/Users/User/Desktop/MyApp/MyApp.sln'],
-  outputPath: './src/types',
-  singleOutputFile: false,
-  namingConvention: 'camel',
+  output: './src/types',
+  naming: 'camel',
+  comments: false,
 };
 
 export default config;
@@ -99,17 +99,16 @@ typesharp generate
 
 ### Configuration Options
 
-| Option             | Type                                      | Default    | Description                                                   |
-| ------------------ | ----------------------------------------- | ---------- | ------------------------------------------------------------- |
-| `source`           | `string \| string[]`                      | _required_ | Path(s) to `.csproj`, `.sln`, or `.slnx` file(s)              |
-| `outputPath`       | `string`                                  | _required_ | Where to generate TypeScript files                            |
-| `singleOutputFile` | `boolean`                                 | `false`    | Generate one file or multiple files                           |
-| `namingConvention` | `string \| { dir: string, file: string }` | `'camel'`  | Property/file/dir naming: `kebab`, `camel`, `pascal`, `snake` |
-| `fileSuffix`       | `string`                                  | _optional_ | Suffix appended to generated file names: `user-dto.ts`        |
+| Option     | Type                                         | Default    | Description                                                             |
+| ---------- | -------------------------------------------- | ---------- | ----------------------------------------------------------------------- |
+| `source`   | `string \| Remote \| (string \| Remote)[]`   | _required_ | Local `.csproj`/`.sln`/`.slnx` path(s) or remote repo(s); mixed allowed |
+| `output`   | `string \| OutputOptions`                    | _required_ | Output directory, or `{ path, merge = false, suffix = '' }`             |
+| `naming`   | `NamingConvention \| NamingConventionConfig` | `'kebab'`  | Property, file, and directory naming                                    |
+| `comments` | `boolean`                                    | `false`    | Include XML doc summaries as JSDoc                                      |
 
 #### `source`
 
-Accepts a single path or array. Supports `.csproj`, `.sln`, and `.slnx` files.
+Accepts a local path, a remote repository, or an array containing both local paths and remote repositories. Local sources support `.csproj`, `.sln`, and `.slnx` files.
 
 ```json
 { "source": "C:/MyApp/MyApp.sln" }
@@ -119,20 +118,99 @@ Accepts a single path or array. Supports `.csproj`, `.sln`, and `.slnx` files.
 { "source": ["C:/MyApp/Api/Api.csproj", "C:/MyApp/Domain/Domain.csproj"] }
 ```
 
-#### `singleOutputFile`
+```json
+{
+  "source": [
+    "C:/MyApp/Api/Api.csproj",
+    {
+      "provider": "gitlab",
+      "url": "https://gitlab.com/org/shared-models.git",
+      "ref": "main",
+      "project": "src/Domain/Domain.csproj"
+    }
+  ]
+}
+```
+
+Remote repositories are represented by one `Remote` object:
+
+```json
+{
+  "source": {
+    "provider": "github",
+    "url": "https://github.com/org/backend.git",
+    "ref": "main",
+    "project": "src/Domain/Domain.csproj",
+    "token": "${GITHUB_TOKEN}"
+  },
+  "output": "./src/types"
+}
+```
+
+`url` must be an HTTPS Git clone URL. `ref` is an optional branch or tag. `project`, when provided, is a `.csproj`, `.sln`, or `.slnx` path (or project glob) relative to the repository root; if omitted, TypeSharp scans all `.csproj` files in the clone. Supported providers are `github`, `gitlab`, and `azure-devops`.
+
+#### GitHub authentication
+
+Public repositories can be used without a token. For a private repository, create a GitHub personal access token that can read the repository:
+
+- **Fine-grained token:** grant access to the target repository and set **Contents** to **Read-only** (Metadata read access is also required and is included by default).
+- **Classic token:** use the `repo` scope for private repository access.
+
+Store the token in an environment variable rather than writing it directly into the config. The `${ENV_VAR}` value in the example is expanded by TypeSharp when it runs. Set `GITHUB_TOKEN` before running the CLI:
+
+```powershell
+$secureToken = Read-Host "GitHub token" -AsSecureString
+$env:GITHUB_TOKEN = [System.Net.NetworkCredential]::new("", $secureToken).Password
+npx typesharp generate
+Remove-Item Env:GITHUB_TOKEN
+Remove-Variable secureToken
+```
+
+In Bash or Zsh:
+
+```bash
+read -rsp "GitHub token: " GITHUB_TOKEN; echo
+export GITHUB_TOKEN
+npx typesharp generate
+unset GITHUB_TOKEN
+```
+
+For CI, add the token as a protected/secret environment variable in your CI provider and expose it to the TypeSharp process as `GITHUB_TOKEN`. Alternatively, omit `token` from the config and set `TYPESHARP_TOKEN`; this fallback applies to GitHub, GitLab, and Azure DevOps. Do not commit tokens to source control. Avoid printing them in logs or shell history, and revoke them if accidentally exposed.
+
+GitLab and Azure DevOps use the same `token` / `TYPESHARP_TOKEN` setup; create a token with read access to the repository. TypeSharp uses the provider value to select the Git HTTPS authentication format.
+
+Remote clones are cached locally under `node_modules/.cache/typesharp` and refreshed for each generation. Remote synchronization in an interactive terminal uses a progress spinner.
+
+#### `output`
 
 - `false` (default): One TypeScript file per C# source file, preserving folder structure and class grouping
 - `true`: All types in a single `types.ts` file
 
-#### `namingConvention`
+Use a string for only the output path, or an object for merge and suffix control:
 
 ```json
-{ "namingConvention": "kebab" }
+{ "output": "./src/types" }
 ```
 
 ```json
 {
-  "namingConvention": {
+  "output": {
+    "path": "./src/types",
+    "merge": true,
+    "suffix": "dto"
+  }
+}
+```
+
+#### `naming`
+
+```json
+{ "naming": "kebab" }
+```
+
+```json
+{
+  "naming": {
     "dir": "kebab",
     "file": "camel"
   }
@@ -141,13 +219,11 @@ Accepts a single path or array. Supports `.csproj`, `.sln`, and `.slnx` files.
 
 Available values: `"camel"` | `"kebab"` | `"pascal"` | `"snake"`
 
-#### `fileSuffix`
+#### `comments`
 
-```json
-{ "fileSuffix": "dto" }
-```
+Set `"comments": true` to include `///` XML documentation summaries as JSDoc on generated classes and properties.
 
-`User.cs` → `user-dto.ts` (with `namingConvention: "kebab"`)
+The property name remains camelCase regardless of `naming`.
 
 ### Configuration File Formats
 
@@ -156,9 +232,9 @@ Available values: `"camel"` | `"kebab"` | `"pascal"` | `"snake"`
 ```json
 {
   "source": ["C:/Users/User/Desktop/MyApp/MyApp.sln"],
-  "outputPath": "./src/types",
-  "singleOutputFile": false,
-  "namingConvention": "camel"
+  "output": "./src/types",
+  "naming": "camel",
+  "comments": false
 }
 ```
 
@@ -169,9 +245,9 @@ import type { TypeSharpConfig } from '@siyavuyachagi/typesharp';
 
 const config: TypeSharpConfig = {
   source: ['C:/Users/User/Desktop/MyApp/MyApp.sln'],
-  outputPath: './src/types',
-  singleOutputFile: false,
-  namingConvention: 'camel',
+  output: './src/types',
+  naming: 'camel',
+  comments: false,
 };
 
 export default config;
@@ -182,9 +258,9 @@ export default config;
 ```javascript
 module.exports = {
   source: ['C:/Users/User/Desktop/MyApp/MyApp.sln'],
-  outputPath: './src/types',
-  singleOutputFile: false,
-  namingConvention: 'camel',
+  output: './src/types',
+  naming: 'camel',
+  comments: false,
 };
 ```
 
@@ -206,6 +282,8 @@ npx typesharp generate --config ./configs/my-config.json
 npx typesharp
 npx typesharp generate
 npx typesharp generate --config ./my-config.json
+npx typesharp generate --no-incremental
+npx typesharp generate --watch
 ```
 
 **Global installation:**
@@ -405,13 +483,13 @@ public class UserDto
 
 ### Primitives & Common Types
 
-| C# Type                                             | TypeScript Type |
-| --------------------------------------------------- | --------------- |
-| `bool`                                              | `boolean`       |
-| `byte`, `decimal`, `double`, `float`, `int`, `long` | `number`        |
-| `DateTime`, `DateOnly`, `TimeOnly`                  | `string`        |
-| `Guid`, `string`                                    | `string`        |
-| `object`                                            | `any`           |
+| C# Type                                                         | TypeScript Type |
+| --------------------------------------------------------------- | --------------- |
+| `bool`                                                          | `boolean`       |
+| `byte`, `decimal`, `double`, `float`, `int`, `long`, `TimeSpan` | `number`        |
+| `DateTime`, `DateOnly`, `TimeOnly`                              | `string`        |
+| `Guid`, `string`                                                | `string`        |
+| `object`                                                        | `any`           |
 
 ### Collections
 
@@ -702,14 +780,14 @@ export interface PagedApiResponse<T> extends ApiResponse<T> {
 ### Simple Convention
 
 ```json
-{ "namingConvention": "kebab" }
+{ "naming": "kebab" }
 ```
 
 ### Advanced Convention
 
 ```json
 {
-  "namingConvention": {
+  "naming": {
     "dir": "kebab",
     "file": "camel"
   }
@@ -725,7 +803,7 @@ export interface PagedApiResponse<T> extends ApiResponse<T> {
 | `pascal`   | `MyFeature/`      | `UserProfile.ts`  |
 | `snake`    | `my_feature/`     | `user_profile.ts` |
 
-> Property names always use camelCase regardless of the `namingConvention` setting.
+> Property names always use camelCase regardless of the `naming` setting.
 
 ## Advanced Usage
 
@@ -904,6 +982,42 @@ export interface UserDto {
 
 > Supported on `{ get; set; }`, expression-bodied (`=>`), block getter properties, and record primary constructor parameters (with `[property: Obsolete]`).
 
+### Obsolete / Deprecated Classes, Records, and Enums
+
+`[Obsolete]` can also mark an entire class, record, or enum. The generated declaration receives an `@deprecated` JSDoc comment:
+
+```csharp
+[Obsolete("Use NewCustomer instead.")]
+[TypeSharp]
+public class LegacyCustomer
+{
+    public int Id { get; set; }
+}
+
+[TypeSharp]
+[Obsolete]
+public enum LegacyStatus
+{
+    Active,
+    Inactive
+}
+```
+
+```typescript
+/** @deprecated Use NewCustomer instead. */
+export interface LegacyCustomer {
+  id: number;
+}
+
+/** @deprecated */
+export enum LegacyStatus {
+  Active = 'Active',
+  Inactive = 'Inactive',
+}
+```
+
+Union enums receive the comment on both the generated const object and the derived union type.
+
 ### Multi-Project
 
 ```json
@@ -913,7 +1027,7 @@ export interface UserDto {
     "C:/MyApp/Domain/Domain.csproj",
     "C:/MyApp/Contracts/Contracts.csproj"
   ],
-  "outputPath": "./src/types"
+  "output": "./src/types"
 }
 ```
 
@@ -922,7 +1036,7 @@ Or using a solution file:
 ```json
 {
   "source": "C:/MyApp/MyApp.sln",
-  "outputPath": "./src/types"
+  "output": "./src/types"
 }
 ```
 
@@ -931,8 +1045,10 @@ Or using a solution file:
 ```json
 {
   "source": "./Backend/Backend.csproj",
-  "outputPath": "./src/types",
-  "singleOutputFile": true
+  "output": {
+    "path": "./src/types",
+    "merge": true
+  }
 }
 ```
 
@@ -955,7 +1071,7 @@ import type { TypeSharpConfig } from '@siyavuyachagi/typesharp';
 
 const config: TypeSharpConfig = {
   source: ['C:/Users/User/Desktop/MyApp/Api/Api.csproj'],
-  outputPath: './src/types',
+  output: './src/types',
 };
 
 const parseResults = await parseCSharpFiles(config);
@@ -973,9 +1089,8 @@ import type { TypeSharpConfig } from '@siyavuyachagi/typesharp';
 
 const config: TypeSharpConfig = {
   source: '../MyApp/MyApp.sln',
-  outputPath: './src/types',
-  singleOutputFile: false,
-  namingConvention: 'camel',
+  output: './src/types',
+  naming: 'camel',
 };
 
 export default config;
@@ -1057,7 +1172,7 @@ jobs:
 
 ### Import errors in generated files
 
-Ensure all types referenced by a decorated class or record are also decorated with `[TypeSharp]`. When using `singleOutputFile: false`, TypeSharp generates imports between files automatically.
+Ensure all types referenced by a decorated class or record are also decorated with `[TypeSharp]`. With `output.merge: false`, TypeSharp generates imports between files automatically.
 
 ### C# interfaces appearing in extends
 

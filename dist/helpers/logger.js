@@ -20,7 +20,7 @@ export const logger = {
     log(level, location, message) {
         const icon = ICONS[level];
         const lvlTag = LEVELS[level](pad(`[${level.toUpperCase()}]`, LEVEL_WIDTH));
-        const locTag = chalk.magenta(pad(`[${location}]`, LOC_WIDTH));
+        const locTag = chalk.magenta(pad(`[${location}()]`, LOC_WIDTH));
         const msg = chalk.white(message);
         console.log(`${icon}  ${lvlTag}  ${locTag}  ${msg}`);
     },
@@ -35,7 +35,7 @@ export const logger = {
     tree(items, methodName = 'generate', level = 'info', label) {
         const icon = ICONS[level];
         const lvlTag = LEVELS[level](pad(`[${level.toUpperCase()}]`, LEVEL_WIDTH));
-        const locTag = chalk.magenta(pad(`[${methodName}]`, LOC_WIDTH));
+        const locTag = chalk.magenta(pad(`[${methodName}()]`, LOC_WIDTH));
         console.log(`${icon}  ${lvlTag}  ${locTag}`);
         if (label) {
             console.log(`${' '.repeat(40)}${chalk.white(label)}`);

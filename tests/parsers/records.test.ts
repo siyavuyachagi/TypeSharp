@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { parseCSharpFiles } from '../../src/parser';
 import { makeTempProject, cleanupTempProjects } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 describe('Records', () => {
   // ── Positional (primary constructor) ────────────────────────────────────
@@ -13,7 +14,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'Point');
       expect(cls).toBeDefined();
       expect(cls!.isRecord).toBe(true);
@@ -29,7 +30,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'ProductSummary');
       expect(cls).toBeDefined();
       expect(cls!.properties.find(p => p.name === 'Id')?.type).toBe('number');
@@ -46,7 +47,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'UserRecord');
       expect(cls!.properties.find(p => p.name === 'Id')?.isNullable).toBe(false);
       expect(cls!.properties.find(p => p.name === 'DisplayName')?.isNullable).toBe(true);
@@ -62,7 +63,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'OrderDto');
       const tags = cls!.properties.find(p => p.name === 'Tags');
       expect(tags?.isArray).toBe(true);
@@ -77,7 +78,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'ConfigDto');
       const flags = cls!.properties.find(p => p.name === 'Flags');
       expect(flags?.type).toBe('Record<string, boolean>');
@@ -92,7 +93,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'AuditDto');
       expect(cls!.properties.find(p => p.name === 'TraceId')?.type).toBe('string');
       expect(cls!.properties.find(p => p.name === 'CreatedAt')?.type).toBe('string');
@@ -106,7 +107,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'FederationFilters');
       expect(cls).toBeDefined();
       const prop = cls!.properties.find(p => p.name === 'ProvinceName');
@@ -126,7 +127,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' })) ;
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'AddressRecord');
       expect(cls).toBeDefined();
       expect(cls!.isRecord).toBe(true);
@@ -141,7 +142,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'CoordRecord');
       expect(cls).toBeDefined();
       expect(cls!.isRecord).toBe(true);
@@ -164,7 +165,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'PersonRecord');
       expect(cls).toBeDefined();
       expect(cls!.isRecord).toBe(true);
@@ -183,7 +184,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'PagedResult');
       expect(cls).toBeDefined();
       expect(cls!.genericParameters).toEqual(['T']);
@@ -205,7 +206,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const child = results.flatMap(r => r.classes).find(c => c.name === 'UserCreatedEvent');
       expect(child).toBeDefined();
       expect(child!.inheritsFrom).toBe('BaseEvent');
@@ -219,7 +220,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'MyRecord');
       expect(cls).toBeDefined();
       expect(cls!.inheritsFrom).toBeUndefined();
@@ -236,7 +237,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'SecureRecord');
       expect(cls!.properties.find(p => p.name === 'Secret')).toBeUndefined();
       expect(cls!.properties.find(p => p.name === 'Name')).toBeDefined();
@@ -250,7 +251,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'TimestampRecord');
       expect(cls!.properties.find(p => p.name === 'CreatedAt')?.type).toBe('Date');
     });
@@ -263,7 +264,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'LegacyRecord');
       const oldId = cls!.properties.find(p => p.name === 'OldId');
       expect(oldId?.isDeprecated).toBe(true);
@@ -282,7 +283,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const cls = results.flatMap(r => r.classes).find(c => c.name === 'point_dto');
       expect(cls).toBeDefined();
       expect(cls!.isRecord).toBe(true);
@@ -303,7 +304,7 @@ describe('Records', () => {
         }
       `);
 
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const classes = results.flatMap(r => r.classes);
       expect(classes.find(c => c.name === 'MyRecord')?.isRecord).toBe(true);
       expect(classes.find(c => c.name === 'MyClass')?.isRecord).toBe(false);
@@ -329,7 +330,7 @@ describe('Records', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const classes = results.flatMap(r => r.classes);
 
     const filters = classes.find(c => c.name === 'FederationFilters');

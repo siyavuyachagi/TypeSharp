@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { parseCSharpFiles } from '../../src/parser';
 import { makeTempProject, cleanupTempProjects } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 describe('Tuple types', () => {
   it('maps a named tuple property to an inline object type', async () => {
@@ -13,7 +14,7 @@ describe('Tuple types', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'PollOption');
     const option = cls!.properties.find(p => p.name === 'Option');
     expect(option?.type).toBe('{ text: string; index: number | null }');
@@ -30,7 +31,7 @@ describe('Tuple types', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'CreatePostCommand');
     const pollOptions = cls!.properties.find(p => p.name === 'PollOptions');
     expect(pollOptions?.type).toBe('{ text: string; index: number | null }');
@@ -48,7 +49,7 @@ describe('Tuple types', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Pair');
     const coords = cls!.properties.find(p => p.name === 'Coordinates');
     expect(coords?.type).toBe('{ item1: string; item2: number }');
@@ -64,7 +65,7 @@ describe('Tuple types', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Pair');
     const coords = cls!.properties.find(p => p.name === 'Coordinates');
     expect(coords?.type).toBe('{ item1: string; item2: number }');
@@ -80,7 +81,7 @@ describe('Tuple types', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Bundle');
     const content = cls!.properties.find(p => p.name === 'Content');
     expect(content?.type).toBe('{ tags: string[]; thumbnail: File | null }');
@@ -94,7 +95,7 @@ describe('Tuple types', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'VoteDto');
     expect(cls!.properties.map(p => p.name)).toEqual(['Option', 'VoterId']);
     const option = cls!.properties.find(p => p.name === 'Option');

@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-
 import { Command } from 'commander';
 import { generate } from '../core/index.js';
 import chalk from 'chalk';

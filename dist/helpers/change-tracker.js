@@ -1,10 +1,9 @@
-// src/helpers/change-tracker.ts
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
-const TYPESHARP_CACHE_DIR = '.typesharp';
+import CACHE_DIR from '../const/CACHE_DIR.js';
 const FILE_NAME = 'tracker.json';
-const HASH_SNAPSHOT_FILE = path.join(TYPESHARP_CACHE_DIR, FILE_NAME);
+const HASH_SNAPSHOT_FILE = path.join(CACHE_DIR, FILE_NAME);
 /**
  * Load previous generation hashes
  */
@@ -25,8 +24,8 @@ export function loadPreviousHashes() {
  */
 export function savePreviousHashes(hashes) {
     // Create .typesharp directory if it doesn't exist
-    if (!fs.existsSync(TYPESHARP_CACHE_DIR)) {
-        fs.mkdirSync(TYPESHARP_CACHE_DIR, { recursive: true });
+    if (!fs.existsSync(CACHE_DIR)) {
+        fs.mkdirSync(CACHE_DIR, { recursive: true });
     }
     const obj = Object.fromEntries(hashes);
     fs.writeFileSync(HASH_SNAPSHOT_FILE, JSON.stringify(obj, null, 2), 'utf-8');

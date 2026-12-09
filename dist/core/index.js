@@ -4,19 +4,32 @@ import { parseCSharpFiles } from '../parser/index.js';
 import { convertFileName, generateTypeScriptFiles } from '../generator/index.js';
 import { pathToFileURL } from 'url';
 import { logger } from '../helpers/logger.js';
+import { resetRemoteCache, resolveSourceEntries } from './remote-resolver.js';
+import KNOWN_CONFIG_FILES from '../const/KNOWN_CONFIG_FILES.js';
 /**
  * Default configuration values
  */
 const DEFAULT_CONFIG = {
-    singleOutputFile: false,
-    namingConvention: 'kebab',
-    fileSuffix: '',
-    includeComments: false
+    naming: 'kebab',
+    comments: false,
 };
+/** Default values for `OutputOptions` */
+const DEFAULT_OUTPUT = {
+    merge: false,
+    suffix: '',
+};
+/** Loads `<cwd>/.env` into `process.env` when present. Existing variables are never overridden. */
+function loadDotEnv(cwd = process.cwd()) {
+    const file = path.join(cwd, '.env');
+    if (fs.existsSync(file) && typeof process.loadEnvFile === 'function') {
+        process.loadEnvFile(file);
+    }
+}
 /**
  * Load configuration from a file
  */
 async function loadConfigFromFile(filePath) {
+    loadDotEnv();
     const ext = path.extname(filePath);
     if (ext === '.json') {
         const content = fs.readFileSync(filePath, 'utf-8');
@@ -56,12 +69,23 @@ export const mergeWithDefaults = (config) => {
     if (!config.source) {
         throw new Error('`source` is required in configuration');
     }
-    if (!config.outputPath) {
-        throw new Error('outputPath is required in configuration');
+    // New keys win; deprecated aliases are fallbacks
+    const rawOutput = config.output ?? config.outputPath;
+    if (!rawOutput) {
+        throw new Error('`output` is required in configuration');
     }
+    const out = typeof rawOutput === 'string' ? { path: rawOutput } : rawOutput;
     return {
-        ...DEFAULT_CONFIG,
         ...config,
+        ...DEFAULT_CONFIG,
+        naming: config.naming ?? DEFAULT_CONFIG.naming,
+        comments: config.comments ?? DEFAULT_CONFIG.comments,
+        output: {
+            ...DEFAULT_OUTPUT,
+            merge: out.merge ?? DEFAULT_OUTPUT.merge,
+            suffix: out.suffix ?? DEFAULT_OUTPUT.suffix,
+            ...out, // explicit `output.*` overrides the deprecated flat keys
+        },
     };
 };
 /**
@@ -69,28 +93,32 @@ export const mergeWithDefaults = (config) => {
  * based on its resolved project source, naming convention, and suffix.
  * Returns undefined if no matching source project can be resolved.
  */
-export function getExpectedTsFilePath(config, csharpFilePath) {
-    const outputPath = config.outputPath;
-    const sources = Array.isArray(config.source) ? config.source : [config.source];
+export async function getExpectedTsFilePath(config, csharpFilePath) {
+    const projects = await resolveSourceEntries(config.source);
     const normalize = (p) => path.resolve(p).replace(/\\/g, '/');
     const normalizedCsharpPath = normalize(csharpFilePath);
-    const matchingSource = sources.find(s => normalizedCsharpPath.startsWith(normalize(path.dirname(s))));
+    const matchingSource = projects.find(s => normalizedCsharpPath.startsWith(normalize(path.dirname(s))));
     if (!matchingSource)
         return undefined;
     const relativePath = path.relative(path.dirname(matchingSource), csharpFilePath);
     const fileName = path.basename(relativePath, '.cs');
-    const fileConvention = typeof config.namingConvention === 'string'
-        ? config.namingConvention
-        : config.namingConvention?.file ?? 'camel';
+    const fileConvention = typeof config.naming === 'string'
+        ? config.naming
+        : config.naming?.file ?? 'camel';
     let baseName = fileName;
-    if (config.fileSuffix) {
-        baseName = `${baseName}${config.fileSuffix}`;
+    if (config.output.suffix) {
+        baseName = `${baseName}${config.output.suffix}`;
     }
     const tsFileName = convertFileName(baseName, fileConvention) + '.ts';
+    const rawOutput = config.output ?? config.outputPath;
+    const outputPath = typeof rawOutput === 'string' ? rawOutput : rawOutput?.path;
+    if (!outputPath)
+        return undefined;
     return path.join(outputPath, path.dirname(relativePath), tsFileName);
 }
 export async function generate(configPath, incremental = true) {
     try {
+        resetRemoteCache();
         console.log('\n');
         logger.info('generate', 'TypeSharp - Starting generation...');
         const config = await loadConfig(configPath);
@@ -105,7 +133,7 @@ export async function generate(configPath, incremental = true) {
             changedFiles = await cleanOnlyChangedOutputFiles(config, parseResults);
         }
         else {
-            cleanOutputDirectory(config.outputPath);
+            cleanOutputDirectory(typeof config.output === 'string' ? config.output : config.output.path);
         }
         if (parseResults.length === 0) {
             console.log('\n');
@@ -137,18 +165,18 @@ async function cleanOnlyChangedOutputFiles(config, parseResults) {
     const { changed, deleted } = getChangedFiles(csharpFiles, previousHashes);
     if (deleted.length > 0) {
         for (const deletedFile of deleted) {
-            removeCorrespondingTsFile(config, deletedFile);
+            await removeCorrespondingTsFile(config, deletedFile);
         }
     }
     // Hash-unchanged doesn't mean output-present — someone may have deleted or
     // moved the generated file directly. Catch that here so it gets regenerated
     // instead of the tracker silently rewriting itself with matching hashes.
     const changedSet = new Set(changed);
-    if (!config.singleOutputFile) {
+    if (!config.output.merge) {
         for (const file of csharpFiles) {
             if (changedSet.has(file))
                 continue;
-            const expectedTsPath = getExpectedTsFilePath(config, file);
+            const expectedTsPath = await getExpectedTsFilePath(config, file);
             if (expectedTsPath && !fs.existsSync(expectedTsPath)) {
                 changedSet.add(file);
             }
@@ -184,12 +212,10 @@ export function cleanOutputDirectory(dir) {
 /**
  * Remove TypeScript output file(s) for a deleted C# source file
  */
-function removeCorrespondingTsFile(config, csharpFilePath) {
-    const tsFilePath = getExpectedTsFilePath(config, csharpFilePath);
-    if (!tsFilePath) {
-        logger.warn('removeCorrespondingTsFile', `Could not resolve source project for deleted file: ${logger.shortPath(csharpFilePath)}`);
+async function removeCorrespondingTsFile(config, csharpFilePath) {
+    const tsFilePath = await getExpectedTsFilePath(config, csharpFilePath);
+    if (!tsFilePath)
         return;
-    }
     if (fs.existsSync(tsFilePath)) {
         fs.unlinkSync(tsFilePath);
     }
@@ -201,13 +227,7 @@ export async function loadConfig(configPath) {
     if (configPath && fs.existsSync(configPath)) {
         return await loadConfigFromFile(configPath);
     }
-    // Look for default config files
-    const defaultPaths = [
-        'typesharp.config.ts',
-        'typesharp.config.js',
-        'typesharp.config.json'
-    ];
-    for (const defaultPath of defaultPaths) {
+    for (const defaultPath of KNOWN_CONFIG_FILES) {
         if (fs.existsSync(defaultPath)) {
             return await loadConfigFromFile(defaultPath);
         }

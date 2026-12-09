@@ -102,15 +102,15 @@ These features would push TypeSharp into a category of its own:
 
 ### Short-term
 
-* Record type support
-* `Dictionary<TKey, TValue>` → `Record<K, V>`
-* Nullable vs optional distinction
+* ✅ Record type support
+* ✅ `Dictionary<TKey, TValue>` → `Record<K, V>`
+* ✅ Incremental builds and watch mode
 * Better error diagnostics
+* Nullable vs optional distinction
 
 ### Mid-term
 
 * Partial class merging
-* Incremental builds / watch mode
 * Pluggable transformers
 * Per-folder config overrides
 

@@ -2,21 +2,16 @@ import * as fs from 'fs';
 import chalk from "chalk";
 import { TypeSharpConfig } from "../types/index.js";
 import { logger } from '../helpers/logger.js';
-
+import KNOWN_CONFIG_FILES from '../const/KNOWN_CONFIG_FILES.js';
 
 /**
  * Create a sample configuration file
  */
 export const createSampleConfig = (format: 'ts' | 'js' | 'json'): void => {
     const sampleConfig: TypeSharpConfig = {
-        source: [
-            'C:/Users/User/Desktop/MyApp/MyApp.sln',
-        ],
-        outputPath: './app/types',
-        namingConvention: 'camel',
-        singleOutputFile: false,
-        includeComments: false,
-        fileSuffix: '',
+        source: 'C:/Users/User/Desktop/MyApp/MyApp.sln',
+        output: './app/types',
+        naming: 'kebab',
     };
 
     let fileName: string;
@@ -34,18 +29,15 @@ export const createSampleConfig = (format: 'ts' | 'js' | 'json'): void => {
         content = [
             `import type { TypeSharpConfig } from '${namespace}';`,
             ``,
-            `const config: TypeSharpConfig = ${formatAsJsObject(sampleConfig)};`,
-            ``,
-            `export default config;`,
+            `export default ${formatAsJsObject(sampleConfig)} satisfies TypeSharpConfig;`,
             ``
         ].join('\n');
     }
 
-    const allConfigFiles = ['typesharp.config.ts', 'typesharp.config.js', 'typesharp.config.json'];
-    const existingConfig = allConfigFiles.find(f => fs.existsSync(f));
-    if (existingConfig) {
+    const config = KNOWN_CONFIG_FILES.find(f => fs.existsSync(f));
+    if (config) {
         console.log('')
-        logger.warn('createSampleConfig', `${chalk.blue(`./${existingConfig}`)} already exists\n`)
+        logger.warn('createSampleConfig', `${chalk.blue(`./${config}`)} already exists\n`)
         return;
     }
     fs.writeFileSync(fileName, content, 'utf-8');

@@ -1,9 +1,9 @@
-import { NamingConvention } from '../types/index.js';
-import type { ParseResult, TypeSharpConfig } from '../types/index.js';
+import { NamingConvention, ResolvedConfig } from '../types/typesharp-config.js';
+import { ParseResult } from '../types/parse-result.js';
 /**
  * Generate TypeScript files from parsed C# classes
  */
-export declare function generateTypeScriptFiles(config: TypeSharpConfig, parseResults: ParseResult[], changedFiles?: Set<string>): {
+export declare function generateTypeScriptFiles(config: ResolvedConfig, parseResults: ParseResult[], changedFiles?: Set<string>): {
     created: number;
     updated: number;
     total: number;

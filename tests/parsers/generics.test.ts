@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { parseCSharpFiles } from '../../src/parser';
 import { makeTempProject, cleanupTempProjects } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 describe('Generic types', () => {
   it('parses a single generic parameter', async () => {
@@ -14,7 +15,7 @@ describe('Generic types', () => {
     }
   `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'ApiResponse');
     expect(cls).toBeDefined();
     expect(cls!.genericParameters).toEqual(['T']);
@@ -32,7 +33,7 @@ describe('Generic types', () => {
     }
   `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Result');
     expect(cls).toBeDefined();
     expect(cls!.genericParameters).toEqual(['TData', 'TError']);
@@ -54,7 +55,7 @@ describe('Generic types', () => {
     }
   `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'PagedApiResponse');
     expect(cls).toBeDefined();
     expect(cls!.genericParameters).toEqual(['T']);

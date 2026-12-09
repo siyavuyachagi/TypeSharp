@@ -5,7 +5,10 @@ import * as fs from 'fs'
 import * as os from 'os'
 import * as path from 'path'
 import { generateTypeScriptFiles } from '../../src/generator'
-import type { ParseResult, TypeSharpConfig } from '../../src/types'
+import type { TypeSharpConfig } from '../../src/types'
+import { ParseResult } from '../../src/types/parse-result'
+import { mergeWithDefaults } from '../../src/core'
+import { ResolvedConfig } from '../../src/types/typesharp-config'
 
 let outputDir: string
 let tmpDir: string
@@ -35,13 +38,12 @@ function makeParseResult(fileName: string, className: string): ParseResult {
     }
 }
 
-function makeConfig(outputPath: string): TypeSharpConfig {
-    return {
+function makeConfig(outputPath: string): ResolvedConfig {
+    return mergeWithDefaults({
         source: tmpDir,
-        outputPath,
-        singleOutputFile: false,
-        namingConvention: 'camel',
-    }
+        output: outputPath,
+        naming: 'camel',
+    })
 }
 
 beforeEach(() => {

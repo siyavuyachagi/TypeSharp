@@ -1,19 +1,21 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { CSharpClass, CSharpProperty, NamingConvention } from '../types/index.js';
-import type { ParseResult, TypeSharpConfig } from '../types/index.js';
 import { generateEnum } from './generate-enum.js';
 import { logger } from '../helpers/logger.js';
+import { NamingConvention, ResolvedConfig } from '../types/typesharp-config.js';
+import { ParseResult } from '../types/parse-result.js';
+import { CSharpClass } from '../types/csharp-class.js';
+import { CSharpProperty } from '../types/csharp-property.js';
 
 /**
  * Generate TypeScript files from parsed C# classes
  */
 export function generateTypeScriptFiles(
-  config: TypeSharpConfig,
+  config: ResolvedConfig,
   parseResults: ParseResult[],
   changedFiles?: Set<string>
 ): { created: number; updated: number; total: number } {
-  const outputPath = config.outputPath;
+  const outputPath = config.output.path;
 
   applyTypeNameOverrides(parseResults);
 
@@ -21,7 +23,7 @@ export function generateTypeScriptFiles(
     fs.mkdirSync(outputPath, { recursive: true });
   }
 
-  if (config.singleOutputFile) {
+  if (config.output.merge) {
     const allClasses = parseResults.flatMap(r => r.classes);
     return generateSingleFile(allClasses, outputPath);
   } else {
@@ -80,12 +82,12 @@ function generateSingleFile(
  */
 function generateMultipleFiles(
   outputPath: string,
-  config: TypeSharpConfig,
+  config: ResolvedConfig,
   parseResults: ParseResult[],
   changedFiles?: Set<string>
 ): { created: number; updated: number; total: number } {
-  const dirConvention = typeof config.namingConvention === 'string' ? config.namingConvention : config.namingConvention?.dir ?? 'snake';
-  const fileConvention = typeof config.namingConvention === 'string' ? config.namingConvention : config.namingConvention?.file ?? 'camel';
+  const dirConvention = typeof config.naming === 'string' ? config.naming : config.naming.dir ?? 'snake';
+  const fileConvention = typeof config.naming === 'string' ? config.naming : config.naming.file ?? 'camel';
 
   const classToFileMap = buildClassToFileMap(parseResults, config, outputPath, fileConvention);
   const parseResultsSorted = parseResults.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
@@ -113,8 +115,8 @@ function generateMultipleFiles(
 
     const originalFileName = path.basename(result.relativePath, '.cs');
     let baseName = originalFileName;
-    if (config.fileSuffix) {
-      const suffix = config.fileSuffix.charAt(0).toUpperCase() + config.fileSuffix.slice(1);
+    if (config.output.suffix) {
+      const suffix = config.output.suffix.charAt(0).toUpperCase() + config.output.suffix.slice(1);
       baseName = `${baseName}${suffix}`;
     }
 
@@ -163,7 +165,7 @@ function shouldWriteFile(filePath: string, newContent: string): boolean {
  */
 function buildClassToFileMap(
   parseResults: ParseResult[],
-  config: TypeSharpConfig,
+  config: ResolvedConfig,
   outputPath: string,
   namingConvension: NamingConvention
 ): Map<string, string> {
@@ -179,8 +181,8 @@ function buildClassToFileMap(
     const originalFileName = path.basename(result.relativePath, '.cs');
 
     let baseName = originalFileName;
-    if (config.fileSuffix) {
-      const suffix = convertFileName(config.fileSuffix, namingConvension);
+    if (config.output.suffix) {
+      const suffix = convertFileName(config.output.suffix, namingConvension);
       baseName = `${baseName}-${suffix}`;
     }
 
@@ -334,7 +336,18 @@ function generateInterface(cls: CSharpClass): string {
     extendsClause = ` extends ${cls.inheritsFrom}${baseGenerics}`;
   }
 
-  const docComment = cls.summary ? `/**\n * ${cls.summary}\n */\n` : '';
+  const docLines: string[] = [];
+  if (cls.summary) docLines.push(cls.summary);
+  if (cls.isDeprecated) {
+    docLines.push(cls.deprecationMessage
+      ? `@deprecated ${cls.deprecationMessage}`
+      : '@deprecated');
+  }
+  const docComment = docLines.length === 0
+    ? ''
+    : docLines.length === 1
+      ? `/** ${docLines[0]} */\n`
+      : `/**\n${docLines.map(line => ` * ${line}`).join('\n')}\n */\n`;
   const body = generateInterfaceBody(cls.properties);
   return `${docComment}export interface ${cls.name}${genericParams}${extendsClause} {\n${body}\n}`;
 }

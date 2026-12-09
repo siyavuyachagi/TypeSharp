@@ -44,7 +44,7 @@ describe('CLI - Command Line Interface', () => {
             const content = fs.readFileSync(path.join(tmpDir, 'typesharp.config.ts'), 'utf-8')
             expect(content).toContain('TypeSharpConfig')
             expect(content).toContain('source:')
-            expect(content).toContain('outputPath:')
+            expect(content).toContain('output:')
         })
 
         it('generated .js config is valid JavaScript', () => {
@@ -90,7 +90,7 @@ describe('CLI - Command Line Interface', () => {
             const configPath = path.join(tmpDir, 'typesharp.config.json')
             fs.writeFileSync(configPath, JSON.stringify({
                 source: [],
-                outputPath: './output',
+                output: './output',
                 singleOutputFile: false
             }), 'utf-8')
 
@@ -147,7 +147,7 @@ describe('CLI - Command Line Interface', () => {
             const content = fs.readFileSync(path.join(tmpDir, 'typesharp.config.json'), 'utf-8')
             const parsed = JSON.parse(content)
             expect(parsed).toHaveProperty('source')
-            expect(parsed).toHaveProperty('outputPath')
+            expect(parsed).toHaveProperty('output')
         })
     })
 

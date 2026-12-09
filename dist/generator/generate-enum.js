@@ -5,6 +5,7 @@ export function generateEnum(cls) {
     if (cls.isUnion) {
         return generateUnionEnum(cls);
     }
+    const docComment = generateDeclarationDocComment(cls);
     const values = cls.enumValues || [];
     const enumValues = values
         .map(v => {
@@ -14,7 +15,7 @@ export function generateEnum(cls) {
             : `  ${v} = '${v}'`;
     })
         .join(',\n');
-    return `export enum ${cls.name} {\n${enumValues}\n}`;
+    return `${docComment}export enum ${cls.name} {\n${enumValues}\n}`;
 }
 /**
  * Generate a const object + union type from a [Union]-decorated enum
@@ -22,10 +23,18 @@ export function generateEnum(cls) {
 function generateUnionEnum(cls) {
     const values = cls.enumValues || [];
     const entries = values.map(v => `  ${v}: '${v}'`).join(',\n');
+    const docComment = generateDeclarationDocComment(cls);
     return [
-        `export const ${cls.name} = {\n${entries}\n} as const;`,
+        `${docComment}export const ${cls.name} = {\n${entries}\n} as const;`,
         ``,
-        `export type ${cls.name} = typeof ${cls.name}[keyof typeof ${cls.name}];`
+        `${docComment}export type ${cls.name} = typeof ${cls.name}[keyof typeof ${cls.name}];`
     ].join('\n');
+}
+function generateDeclarationDocComment(cls) {
+    if (!cls.isDeprecated)
+        return '';
+    return cls.deprecationMessage
+        ? `/** @deprecated ${cls.deprecationMessage} */\n`
+        : '/** @deprecated */\n';
 }
 //# sourceMappingURL=generate-enum.js.map

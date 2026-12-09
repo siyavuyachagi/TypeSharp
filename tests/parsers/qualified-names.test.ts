@@ -5,6 +5,7 @@ import * as path from 'path';
 import { parseCSharpFiles } from '../../src/parser';
 import { generateTypeScriptFiles } from '../../src/generator';
 import { makeTempProject, makeTempProjectWithFiles, cleanupTempProjects } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 async function parseFoo(body: string) {
   const { csproj } = makeTempProject(`
@@ -15,9 +16,9 @@ async function parseFoo(body: string) {
       }
     }
   `);
-  const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+  const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
   const foo = results.flatMap(r => r.classes).find(c => c.name === 'Foo')!;
-  return { foo, prop: (n: string) => foo.properties.find(p => p.name === n) };
+  return { foo, prop: (n: string) => foo.properties.find((p: { name: string; }) => p.name === n) };
 }
 
 describe('fully qualified type names', () => {
@@ -142,7 +143,7 @@ describe('fully qualified type names', () => {
           public record Rec(List<Domain.Common.Item> Items, Domain.Common.Item? Main);
         }
       `);
-      const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+      const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
       const rec = results.flatMap(r => r.classes).find(c => c.name === 'Rec')!;
       expect(rec.properties.find(p => p.name === 'Items')).toMatchObject({ type: 'Item', isArray: true });
       expect(rec.properties.find(p => p.name === 'Main')).toMatchObject({ type: 'Item', isNullable: true });
@@ -159,7 +160,7 @@ describe('fully qualified type names', () => {
         } }`,
       });
       const outputPath = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-out-'));
-      const config = { source: csproj, outputPath, namingConvention: 'camel', singleOutputFile: false } as any;
+      const config = mergeWithDefaults({ source: csproj, output: outputPath, naming: 'camel' });
 
       const results = await parseCSharpFiles(config);
       generateTypeScriptFiles(config, results);

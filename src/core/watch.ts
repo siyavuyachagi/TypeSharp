@@ -34,7 +34,7 @@ export async function startWatch(configPath: string | undefined, incremental: bo
 
     // Load config so we can exclude the output directory from watch events
     const config = await loadConfig(configPath);
-    const outputPath = path.resolve(config.outputPath);
+    const outputPath = path.resolve(config.output.path);
     const watchDir = process.cwd();
 
     logger.info('startWatch', 'Watching for changes...');

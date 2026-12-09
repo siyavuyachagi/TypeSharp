@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { parseCSharpFiles } from '../../src/parser';
 import { makeTempProject, cleanupTempProjects } from './_utils';
+import { mergeWithDefaults } from '../../src/core';
 
 describe('[TypeSharp] attribute overrides', () => {
   it('[TypeIgnore] excludes the property', async () => {
@@ -15,7 +16,7 @@ describe('[TypeSharp] attribute overrides', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Dto');
     expect(cls!.properties.find(p => p.name === 'PasswordHash')).toBeUndefined();
     expect(cls!.properties.find(p => p.name === 'Name')).toBeDefined();
@@ -32,7 +33,7 @@ describe('[TypeSharp] attribute overrides', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Dto');
     expect(cls!.properties.find(p => p.name === 'created_at')).toBeDefined();
     expect(cls!.properties.find(p => p.name === 'CreatedAt')).toBeUndefined();
@@ -49,7 +50,7 @@ describe('[TypeSharp] attribute overrides', () => {
       }
     `);
 
-    const results = await parseCSharpFiles({ source: csproj, outputPath: '/tmp/out' });
+    const results = await parseCSharpFiles(mergeWithDefaults({ source: csproj, output: '/tmp/out' }));
     const cls = results.flatMap(r => r.classes).find(c => c.name === 'Dto');
     const prop = cls!.properties.find(p => p.name === 'UpdatedAt');
     expect(prop?.type).toBe('Date');
